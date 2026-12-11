@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>CamLok — Kamera + Tanggal + Lokasi</title>
 
-<!-- FAVICON SVG inline (untuk tab browser) -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230A0A0A'/%3E%3Ccircle cx='256' cy='256' r='140' fill='none' stroke='%23C9A227' stroke-width='28'/%3E%3Ccircle cx='256' cy='256' r='72' fill='%23C9A227'/%3E%3C/svg%3E">
+<!-- ICON & MANIFEST (Menggunakan file PNG asli) -->
+<link rel="icon" type="image/png" href="camlok-logo-180.png">
+<link rel="apple-touch-icon" href="camlok-logo-180.png">
+<link rel="manifest" href="manifest.json">
 
 <!-- PWA META -->
 <meta name="theme-color" content="#0A0A0A">
@@ -16,10 +18,6 @@
 <meta name="apple-mobile-web-app-title" content="CamLok">
 <meta name="application-name" content="CamLok">
 <meta name="description" content="Kamera dengan watermark tanggal, jam, dan lokasi GPS otomatis.">
-<meta name="format-detection" content="telephone=no">
-
-<!-- MANIFEST placeholder (di-inject via JS) -->
-<link rel="manifest" id="manifestLink">
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -199,7 +197,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 }
 .copyright a{color:rgba(255,204,0,.9);text-decoration:none;font-weight:600}
 
-/* TOAST */
+/* TOAST & LOADING */
 .toast{
   position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 260px);left:50%;transform:translateX(-50%);
   background:rgba(255,255,255,.95);color:#000;padding:10px 16px;border-radius:12px;
@@ -207,6 +205,20 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   max-width:85%;line-height:1.5;box-shadow:0 4px 20px rgba(0,0,0,.4);
 }
 .toast.show{display:block}
+
+.loading-overlay{
+  position:fixed;inset:0;background:#000;z-index:1000;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity .4s;
+}
+.loading-overlay.hide{opacity:0;pointer-events:none}
+.spinner{
+  width:40px;height:40px;border:3px solid rgba(201,162,39,.2);
+  border-top-color:#C9A227;border-radius:50%;
+  animation:spin 1s linear infinite;margin-bottom:12px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{color:#C9A227;font-size:13px;font-weight:600;letter-spacing:1px}
 
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50;transition:opacity .15s}
 
@@ -272,15 +284,15 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 .legal-content li{margin-bottom:6px}
 .legal-content a{color:#FFCC00}
 .legal-content .meta{color:#666;font-size:11px;margin-bottom:20px}
-
-@media (max-width:360px){
-  .mode-select{font-size:12px;gap:22px}
-  .shutter{width:70px;height:70px}
-  .shutter .inner{width:56px;height:56px}
-}
 </style>
 </head>
 <body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">CamLok</div>
+</div>
 
 <div id="flash"></div>
 
@@ -358,10 +370,8 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 <div class="modal" id="mainMenuModal">
   <div class="modal-box" style="max-width:320px;padding:0;overflow:hidden">
     <div style="padding:18px;text-align:center;border-bottom:1px solid #2a2a2c">
-      <div style="width:64px;height:64px;margin:0 auto;border-radius:14px;background:#0A0A0A;display:flex;align-items:center;justify-content:center;border:2px solid #C9A227">
-        <svg viewBox="0 0 24 24" style="width:34px;height:34px;fill:none;stroke:#C9A227;stroke-width:1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="#C9A227"/></svg>
-      </div>
-      <p style="font-weight:700;margin-top:8px;font-size:15px">CamLok V1.7</p>
+      <img src="camlok-logo-180.png" width="64" height="64" style="border-radius:14px;margin:0 auto;border:2px solid #C9A227;display:block">
+      <p style="font-weight:700;margin-top:8px;font-size:15px">CamLok V1.8</p>
       <p style="color:#888;font-size:11px">Kamera + Tanggal + Lokasi</p>
     </div>
     <div class="menu-list">
@@ -448,9 +458,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   <div class="modal-box">
     <button onclick="closeDonate()" style="float:right;background:#333;color:#fff;border:none;padding:6px 12px;border-radius:99px;cursor:pointer">✕</button>
     <div style="text-align:center">
-      <div style="width:56px;height:56px;margin:0 auto;border-radius:14px;background:#0A0A0A;display:flex;align-items:center;justify-content:center;border:2px solid #C9A227">
-        <svg viewBox="0 0 24 24" style="width:30px;height:30px;fill:none;stroke:#C9A227;stroke-width:1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="#C9A227"/></svg>
-      </div>
+      <img src="camlok-logo-180.png" width="56" height="56" style="border-radius:14px;margin:0 auto;border:2px solid #C9A227;display:block">
       <h2 style="margin-top:10px">Dukung CamLok</h2>
       <p style="color:#aaa;font-size:12px">Biar CamLok terus update & gratis.</p>
     </div>
@@ -467,14 +475,12 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 <div class="modal" id="infoModal">
   <div class="modal-box" style="text-align:center">
     <button onclick="closeInfo()" style="float:right;background:#333;color:#fff;border:none;padding:6px 12px;border-radius:99px;cursor:pointer">✕</button>
-    <div style="width:72px;height:72px;margin:0 auto;border-radius:16px;background:#0A0A0A;display:flex;align-items:center;justify-content:center;border:2px solid #C9A227">
-      <svg viewBox="0 0 24 24" style="width:40px;height:40px;fill:none;stroke:#C9A227;stroke-width:1.8"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="#C9A227"/></svg>
-    </div>
+    <img src="camlok-logo-180.png" width="72" height="72" style="border-radius:16px;margin:0 auto;border:2px solid #C9A227;display:block">
     <h2 style="margin-top:12px">CamLok</h2>
-    <p style="color:#aaa;font-size:12px;margin-top:4px">Versi 1.7 • Kamera + Tanggal + Lokasi</p>
+    <p style="color:#aaa;font-size:12px;margin-top:4px">Versi 1.8 • Kamera + Tanggal + Lokasi</p>
     <p style="margin-top:12px;font-size:12.5px;line-height:1.6">Foto & video dengan watermark tanggal, jam, dan lokasi otomatis. Share langsung ke Galeri HP.</p>
     <p style="margin-top:14px;font-size:11px;color:#888">Dibuat oleh <a href="https://instagram.com/edhotensei.id" target="_blank" style="color:#FFCC00;text-decoration:none;font-weight:600">@edhotensei.id</a></p>
-    <span class="version-badge">VERSI 1.7</span>
+    <span class="version-badge">VERSI 1.8</span>
   </div>
 </div>
 
@@ -491,41 +497,17 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   </div>
   <div class="legal-content">
     <p class="meta">Terakhir diperbarui: 11 Desember 2026</p>
-
     <h2>1. Pendahuluan</h2>
-    <p>CamLok ("Aplikasi", "kami") menghargai privasi Anda. Kebijakan ini menjelaskan bagaimana Aplikasi menangani informasi saat Anda menggunakan layanan kami. Dengan menggunakan CamLok, Anda menyetujui praktik yang dijelaskan di sini.</p>
-
+    <p>CamLok ("Aplikasi") menghargai privasi Anda. Kebijakan ini menjelaskan bagaimana Aplikasi menangani informasi.</p>
     <h2>2. Data yang Dikumpulkan</h2>
-    <p>CamLok <b>tidak</b> mengumpulkan, mengirim, atau menyimpan data pribadi Anda ke server eksternal milik kami. Namun, Aplikasi menggunakan beberapa fitur perangkat untuk berfungsi:</p>
-    <ul>
-      <li><b>Kamera</b> — untuk mengambil foto & merekam video.</li>
-      <li><b>Mikrofon</b> — untuk merekam suara pada mode Video.</li>
-      <li><b>Lokasi (GPS)</b> — untuk menambahkan alamat ke watermark.</li>
-      <li><b>Penyimpanan Lokal</b> — untuk menyimpan thumbnail foto di Galeri CamLok.</li>
-    </ul>
-
+    <p>CamLok tidak menyimpan data pribadi Anda ke server eksternal. Akses Kamera, Mikrofon, GPS, dan Penyimpanan Lokal digunakan hanya saat Anda menekan tombol.</p>
     <h2>3. Penggunaan Data Lokasi</h2>
-    <p>Lokasi GPS Anda dikirim ke layanan pihak ketiga <b>BigDataCloud</b> untuk reverse geocoding (koordinat → alamat). Data dikirim hanya saat aplikasi aktif. Kami tidak menyimpan riwayat lokasi Anda.</p>
-
+    <p>Lokasi GPS dikirim ke BigDataCloud untuk reverse geocoding. Data tidak kami simpan.</p>
     <h2>4. Penyimpanan Data</h2>
-    <p>Semua foto dan video disimpan di perangkat Anda sendiri. Thumbnail galeri disimpan di <b>localStorage</b> browser — tidak pernah dikirim ke internet.</p>
-
-    <h2>5. Berbagi Data ke Pihak Ketiga</h2>
-    <p>Kami tidak menjual/menukar/menstransfer data pribadi Anda, kecuali Anda sendiri yang memilih membagikan via Share Sheet, atau kewajiban hukum.</p>
-
-    <h2>6. Keamanan</h2>
-    <p>Aplikasi berjalan sepenuhnya di browser perangkat Anda. Tidak ada backend server milik CamLok.</p>
-
-    <h2>7. Izin Aplikasi</h2>
-    <p>Anda bisa mencabut izin Kamera, Mikrofon, dan Lokasi kapan saja melalui pengaturan browser/HP.</p>
-
-    <h2>8. Anak-anak</h2>
-    <p>CamLok tidak ditujukan untuk anak di bawah 13 tahun.</p>
-
-    <h2>9. Perubahan Kebijakan</h2>
-    <p>Kebijakan ini dapat diperbarui dari waktu ke waktu.</p>
-
-    <h2>10. Kontak</h2>
+    <p>Semua foto/video disimpan di perangkat Anda. Thumbnail disimpan di localStorage browser.</p>
+    <h2>5. Keamanan</h2>
+    <p>Aplikasi berjalan sepenuhnya di browser perangkat Anda.</p>
+    <h2>6. Kontak</h2>
     <p>Pertanyaan? Hubungi <a href="https://instagram.com/edhotensei.id" target="_blank">@edhotensei.id</a>.</p>
   </div>
 </div>
@@ -543,38 +525,13 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   </div>
   <div class="legal-content">
     <p class="meta">Terakhir diperbarui: 11 Desember 2026</p>
-
     <h2>1. Penerimaan Syarat</h2>
-    <p>Dengan mengakses dan menggunakan CamLok, Anda menyetujui Syarat & Ketentuan ini.</p>
-
+    <p>Dengan menggunakan CamLok, Anda menyetujui Syarat & Ketentuan ini.</p>
     <h2>2. Deskripsi Layanan</h2>
-    <p>CamLok adalah aplikasi kamera berbasis web yang menambahkan watermark tanggal, jam, dan lokasi ke foto/video Anda.</p>
-
-    <h2>3. Penggunaan yang Diizinkan</h2>
-    <p>Dilarang menggunakan Aplikasi untuk mengambil foto/video tanpa izin, memalsukan lokasi/waktu untuk penipuan, atau mengunggah konten ilegal.</p>
-
-    <h2>4. Akurasi Data Lokasi & Waktu</h2>
-    <p>Kami tidak menjamin akurasi 100%. Watermark bersifat informatif, bukan bukti hukum.</p>
-
-    <h2>5. Hak Kekayaan Intelektual</h2>
-    <p>Nama "CamLok", logo, dan desain adalah milik pengembang.</p>
-
-    <h2>6. Konten Pengguna</h2>
-    <p>Anda memiliki hak penuh atas foto/video hasil karya Anda.</p>
-
-    <h2>7. Batasan Tanggung Jawab</h2>
-    <p>Aplikasi disediakan "sebagaimana adanya". Kami tidak bertanggung jawab atas kehilangan data/foto.</p>
-
-    <h2>8. Perubahan Layanan</h2>
-    <p>Kami berhak mengubah/menghentikan Aplikasi kapan saja.</p>
-
-    <h2>9. Donasi</h2>
-    <p>Donasi sukarela dan tidak dapat dikembalikan.</p>
-
-    <h2>10. Hukum yang Berlaku</h2>
-    <p>Syarat ini diatur oleh hukum Republik Indonesia.</p>
-
-    <h2>11. Kontak</h2>
+    <p>CamLok adalah aplikasi kamera berbasis web dengan watermark.</p>
+    <h2>3. Batasan Tanggung Jawab</h2>
+    <p>Aplikasi disediakan "sebagaimana adanya". Kami tidak bertanggung jawab atas kehilangan data.</p>
+    <h2>4. Kontak</h2>
     <p>Pertanyaan? Hubungi <a href="https://instagram.com/edhotensei.id" target="_blank">@edhotensei.id</a>.</p>
   </div>
 </div>
@@ -582,131 +539,22 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 <div class="toast" id="toast"></div>
 
 <script>
-/* ================== PWA SETUP (Icon + Manifest + SW) ================== */
-(function initPWA(){
-  // 1. Generate PNG icon (192 & 512) via canvas
-  function generateIcon(size){
-    let c = document.createElement('canvas');
-    c.width = size; c.height = size;
-    let ctx = c.getContext('2d');
-    // Background rounded
-    let r = size * 0.22;
-    ctx.fillStyle = '#0A0A0A';
-    roundRect(ctx, 0, 0, size, size, r);
-    ctx.fill();
-    // Outer circle gold
-    let cx = size/2, cy = size/2;
-    let ringR = size * 0.27;
-    let ringW = size * 0.055;
-    ctx.strokeStyle = '#C9A227';
-    ctx.lineWidth = ringW;
-    ctx.beginPath();
-    ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
-    ctx.stroke();
-    // Inner filled circle
-    ctx.fillStyle = '#C9A227';
-    ctx.beginPath();
-    ctx.arc(cx, cy, size * 0.14, 0, Math.PI * 2);
-    ctx.fill();
-    return c.toDataURL('image/png');
-  }
-  function roundRect(ctx, x, y, w, h, r){
-    ctx.beginPath();
-    ctx.moveTo(x+r, y);
-    ctx.arcTo(x+w, y, x+w, y+h, r);
-    ctx.arcTo(x+w, y+h, x, y+h, r);
-    ctx.arcTo(x, y+h, x, y, r);
-    ctx.arcTo(x, y, x+w, y, r);
-    ctx.closePath();
-  }
-
-  let icon192 = generateIcon(192);
-  let icon512 = generateIcon(512);
-
-  // 2. Set apple-touch-icon (iOS)
-  let appleIcon = document.createElement('link');
-  appleIcon.rel = 'apple-touch-icon';
-  appleIcon.href = icon192;
-  document.head.appendChild(appleIcon);
-
-  // 3. Manifest dinamis dengan PNG icon (base64 → data URI)
-  let manifest = {
-    name: 'CamLok',
-    short_name: 'CamLok',
-    description: 'Kamera dengan watermark tanggal, jam, dan lokasi GPS',
-    start_url: location.pathname,
-    scope: location.pathname.substring(0, location.pathname.lastIndexOf('/') + 1),
-    display: 'standalone',
-    orientation: 'portrait',
-    background_color: '#000000',
-    theme_color: '#0A0A0A',
-    icons: [
-      { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
-    ]
-  };
-  let manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-  let manifestURL = URL.createObjectURL(manifestBlob);
-  document.getElementById('manifestLink').href = manifestURL;
-
-  // 4. Service Worker (untuk offline + installable)
-  let swCode = `
-    const CACHE = 'camlok-v1.7-cache';
-    const ASSETS = [location.origin + location.pathname];
-
-    self.addEventListener('install', (e) => {
-      e.waitUntil(
-        caches.open(CACHE).then(c => c.addAll(ASSETS).catch(()=>{}))
-      );
-      self.skipWaiting();
-    });
-
-    self.addEventListener('activate', (e) => {
-      e.waitUntil(
-        caches.keys().then(keys =>
-          Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
-        )
-      );
-      self.clients.claim();
-    });
-
-    self.addEventListener('fetch', (e) => {
-      if(e.request.method !== 'GET') return;
-      // Jangan cache request ke API
-      if(e.request.url.indexOf('bigdatacloud') > -1) return;
-      if(e.request.url.indexOf('fonts.googleapis') > -1) return;
-      if(e.request.url.indexOf('fonts.gstatic') > -1) return;
-
-      e.respondWith(
-        caches.match(e.request).then(r => {
-          if(r) return r;
-          return fetch(e.request).then(res => {
-            if(!res || res.status !== 200 || res.type !== 'basic') return res;
-            let clone = res.clone();
-            caches.open(CACHE).then(c => c.put(e.request, clone));
-            return res;
-          }).catch(() => caches.match(location.pathname));
-        })
-      );
-    });
-  `;
-  let swBlob = new Blob([swCode], { type: 'application/javascript' });
-  let swURL = URL.createObjectURL(swBlob);
-
-  if('serviceWorker' in navigator){
-    navigator.serviceWorker.register(swURL, { scope: './' })
+/* ================== REGISTER SERVICE WORKER ================== */
+// WAJIB pakai file sw.js asli agar Chrome Android mendeteksi WebAPK
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
       .then(reg => console.log('SW registered:', reg.scope))
       .catch(err => console.log('SW error:', err));
-  }
-
-  // 5. Show install prompt (Android)
-  let deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
   });
-})();
+}
+
+// Sembunyikan loading overlay setelah kamera siap
+function hideLoading() {
+  let lo = document.getElementById('loadingOverlay');
+  if(lo) lo.classList.add('hide');
+  setTimeout(() => { if(lo) lo.style.display = 'none'; }, 500);
+}
 
 /* ================== STATE ================== */
 const $ = id => document.getElementById(id);
@@ -801,11 +649,15 @@ async function startCamera(silent){
     $('flashBtn').classList.remove('active');
     video.classList.toggle('mirror', facing === 'user');
     $('debugBar').style.display = 'none';
+    
+    hideLoading(); // Sembunyikan loading setelah kamera siap
+    
     if(!silent) toast(facing === 'environment' ? 'Kamera Belakang siap' : 'Kamera Depan siap');
   }catch(e){
     stream = oldStream;
     $('debugBar').style.display = 'block';
     $('debugBar').innerText = 'Kamera gagal: ' + e.message;
+    hideLoading(); // Tetap sembunyikan loading meski error
   }
 }
 startCamera();
