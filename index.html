@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>CamLok — Kamera + Tanggal + Lokasi</title>
 
-<!-- ICON & MANIFEST (Menggunakan file PNG asli) -->
+<!-- ICON & MANIFEST -->
 <link rel="icon" type="image/png" href="camlok-logo-180.png">
 <link rel="apple-touch-icon" href="camlok-logo-180.png">
 <link rel="manifest" href="manifest.json">
@@ -71,7 +71,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 .gps-chip.ok{color:#34C759}
 .gps-chip.err{color:#FF3B30}
 
-/* WATERMARK FLOAT */
+/* WATERMARK PREVIEW (Posisi di atas biar tidak nutupin layar bawah) */
 .wm-float{
   position:absolute;
   top:calc(env(safe-area-inset-top,0px) + 62px);
@@ -111,9 +111,10 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 .mode-select{
   position:absolute;
   left:0;right:0;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 148px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 140px);
   display:flex;justify-content:center;gap:28px;
   font-size:13px;font-weight:600;
+  z-index:10;
 }
 .mode-select span{
   color:rgba(255,255,255,.55);
@@ -129,9 +130,10 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 .bottom-controls{
   position:absolute;
   left:0;right:0;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 30px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 25px);
   display:flex;align-items:center;justify-content:space-between;
   padding:0 32px;
+  z-index:10;
 }
 .side-btn{
   background:rgba(0,0,0,.35);border:none;cursor:pointer;
@@ -172,7 +174,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 .auto-badge{
   position:absolute;
   left:16px;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 168px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 160px);
   font-size:10px;color:rgba(255,255,255,.85);
   background:rgba(0,0,0,.55);
   padding:5px 10px;border-radius:99px;
@@ -180,6 +182,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   cursor:pointer;
   font-weight:600;
+  z-index:10;
 }
 .auto-badge.on{color:#34C759}
 .auto-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -194,6 +197,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   color:rgba(255,255,255,.55);
   text-shadow:0 1px 2px rgba(0,0,0,.9);
   pointer-events:auto;
+  z-index:10;
 }
 .copyright a{color:rgba(255,204,0,.9);text-decoration:none;font-weight:600}
 
@@ -371,7 +375,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   <div class="modal-box" style="max-width:320px;padding:0;overflow:hidden">
     <div style="padding:18px;text-align:center;border-bottom:1px solid #2a2a2c">
       <img src="camlok-logo-180.png" width="64" height="64" style="border-radius:14px;margin:0 auto;border:2px solid #C9A227;display:block">
-      <p style="font-weight:700;margin-top:8px;font-size:15px">CamLok V1.8</p>
+      <p style="font-weight:700;margin-top:8px;font-size:15px">CamLok V1.9</p>
       <p style="color:#888;font-size:11px">Kamera + Tanggal + Lokasi</p>
     </div>
     <div class="menu-list">
@@ -477,10 +481,10 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
     <button onclick="closeInfo()" style="float:right;background:#333;color:#fff;border:none;padding:6px 12px;border-radius:99px;cursor:pointer">✕</button>
     <img src="camlok-logo-180.png" width="72" height="72" style="border-radius:16px;margin:0 auto;border:2px solid #C9A227;display:block">
     <h2 style="margin-top:12px">CamLok</h2>
-    <p style="color:#aaa;font-size:12px;margin-top:4px">Versi 1.8 • Kamera + Tanggal + Lokasi</p>
+    <p style="color:#aaa;font-size:12px;margin-top:4px">Versi 1.9 • Kamera + Tanggal + Lokasi</p>
     <p style="margin-top:12px;font-size:12.5px;line-height:1.6">Foto & video dengan watermark tanggal, jam, dan lokasi otomatis. Share langsung ke Galeri HP.</p>
     <p style="margin-top:14px;font-size:11px;color:#888">Dibuat oleh <a href="https://instagram.com/edhotensei.id" target="_blank" style="color:#FFCC00;text-decoration:none;font-weight:600">@edhotensei.id</a></p>
-    <span class="version-badge">VERSI 1.8</span>
+    <span class="version-badge">VERSI 1.9</span>
   </div>
 </div>
 
@@ -540,7 +544,6 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 
 <script>
 /* ================== REGISTER SERVICE WORKER ================== */
-// WAJIB pakai file sw.js asli agar Chrome Android mendeteksi WebAPK
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
@@ -549,7 +552,6 @@ if ('serviceWorker' in navigator) {
   });
 }
 
-// Sembunyikan loading overlay setelah kamera siap
 function hideLoading() {
   let lo = document.getElementById('loadingOverlay');
   if(lo) lo.classList.add('hide');
@@ -650,14 +652,14 @@ async function startCamera(silent){
     video.classList.toggle('mirror', facing === 'user');
     $('debugBar').style.display = 'none';
     
-    hideLoading(); // Sembunyikan loading setelah kamera siap
+    hideLoading();
     
     if(!silent) toast(facing === 'environment' ? 'Kamera Belakang siap' : 'Kamera Depan siap');
   }catch(e){
     stream = oldStream;
     $('debugBar').style.display = 'block';
     $('debugBar').innerText = 'Kamera gagal: ' + e.message;
-    hideLoading(); // Tetap sembunyikan loading meski error
+    hideLoading();
   }
 }
 startCamera();
@@ -834,19 +836,28 @@ function clearGallery(){
 }
 renderMiniGallery();
 
+/* ======================================================
+   REVISI WATERMARK: Ukuran fix proporsional
+   ====================================================== */
 function drawWatermark(ctx, W, H){
-  let pad = Math.round(W * 0.03);
-  let barH = Math.round(H * 0.13);
-  if(barH < 100) barH = 100;
-  if(barH > 200) barH = 200;
+  let pad = Math.round(W * 0.04);
+  
+  // Tinggi bar fix 18% dari tinggi gambar, tapi dibatasi min 120px max 240px
+  let barH = Math.round(H * 0.18);
+  if(barH < 120) barH = 120;
+  if(barH > 240) barH = 240;
 
-  let fs1 = Math.max(20, Math.round(barH * 0.32));
-  let fs2 = Math.max(16, Math.round(barH * 0.26));
-  let fs3 = Math.max(14, Math.round(barH * 0.22));
-  let gap = Math.round(barH * 0.08);
+  // Ukuran font fix
+  let fsBrand = Math.max(16, Math.round(barH * 0.20));
+  let fsDate  = Math.max(24, Math.round(barH * 0.30));
+  let fsLoc   = Math.max(16, Math.round(barH * 0.22));
+  let gap     = Math.round(barH * 0.10);
 
+  // Background hitam
   ctx.fillStyle = 'rgba(0,0,0,0.85)';
   ctx.fillRect(0, H - barH, W, barH);
+  
+  // Garis emas atas
   ctx.fillStyle = '#C9A227';
   ctx.fillRect(0, H - barH, W, 5);
 
@@ -854,21 +865,34 @@ function drawWatermark(ctx, W, H){
   let tgl = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
   let jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-  let cursorY = H - barH + gap + fs3;
+  let cursorY = H - barH + gap + fsBrand;
+  
+  // Baris 1: CamLok (Emas)
   ctx.fillStyle = '#C9A227';
-  ctx.font = '800 ' + fs3 + 'px Arial, sans-serif';
+  ctx.font = '800 ' + fsBrand + 'px Arial, sans-serif';
   ctx.fillText('CamLok', pad, cursorY);
 
-  cursorY += gap + fs1;
+  // Baris 2: Tanggal + Jam (Putih)
+  cursorY += gap + fsDate;
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '700 ' + fs1 + 'px Arial, sans-serif';
+  ctx.font = '700 ' + fsDate + 'px Arial, sans-serif';
   ctx.fillText(tgl + ' • ' + jam, pad, cursorY);
 
-  cursorY += gap + fs2;
+  // Baris 3: Lokasi (Abu-abu)
+  cursorY += gap + fsLoc;
   ctx.fillStyle = '#DDDDDD';
-  ctx.font = '400 ' + fs2 + 'px Arial, sans-serif';
+  ctx.font = '400 ' + fsLoc + 'px Arial, sans-serif';
   let locLine = lastLat ? lastAddr : 'Lokasi tidak aktif';
-  wrapText(ctx, locLine, pad, cursorY, W - pad * 2, fs2 + 2, 1);
+  
+  // Paksa lokasi max 1 baris, pangkas jika terlalu panjang
+  let maxLocWidth = W - (pad * 2);
+  let displayLoc = locLine;
+  while(ctx.measureText(displayLoc).width > maxLocWidth && displayLoc.length > 3){
+    displayLoc = displayLoc.slice(0, -1);
+  }
+  if(displayLoc.length < locLine.length) displayLoc += '...';
+  
+  ctx.fillText(displayLoc, pad, cursorY);
 }
 
 function takePhoto(){
