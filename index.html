@@ -3,153 +3,185 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>CamLok Versi 1.3 - Kamera + Tanggal + Lokasi</title>
+<title>CamLok V1.4 - Native Camera</title>
 <link rel="icon" type="image/png" href="camlok-logo.png">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:'Inter',sans-serif}
-body{position:fixed;inset:0;width:100%;height:100dvh;display:flex;flex-direction:column}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,'Inter',sans-serif}
+body{position:fixed;inset:0;width:100%;height:100dvh}
 
 svg.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-svg.nav-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
-/* ===== LAYOUT ===== */
-.app{position:relative;width:100%;height:100dvh;overflow:hidden}
-
-/* KAMERA FULLSCREEN */
+/* ==== FULL SCREEN CAMERA ==== */
 .cam-stage{position:absolute;inset:0;background:#000;z-index:1}
-.cam-stage video{width:100%;height:100%;object-fit:cover;display:block;background:#111}
+.cam-stage video{width:100%;height:100%;object-fit:cover;display:block}
 .cam-stage video.mirror{transform:scaleX(-1)}
 
-/* OVERLAY UI */
-.ui{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;pointer-events:none}
+/* ==== FLOATING UI (no panels) ==== */
+.ui{position:absolute;inset:0;z-index:5;pointer-events:none}
 .ui > *{pointer-events:auto}
 
-/* TOPBAR */
-.topbar{
+/* TOP BAR — floating icons */
+.top-icons{
+  position:absolute;
+  top:calc(env(safe-area-inset-top,0px) + 10px);
+  left:0;right:0;
   display:flex;justify-content:space-between;align-items:center;
-  padding:calc(env(safe-area-inset-top,0px) + 6px) 12px 6px;
-  background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,0));
+  padding:0 16px;
 }
-.brand{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
-.logo-img{border-radius:8px;object-fit:cover}
-.brand b{font-size:14px;letter-spacing:.5px}
-.brand small{display:block;font-size:8px;color:#bbb;letter-spacing:1px}
-.gps-pill{font-size:9px;background:#C9A227;color:#000;padding:3px 8px;border-radius:99px;font-weight:700;display:flex;align-items:center;gap:3px}
+.top-icons .left,.top-icons .right{display:flex;align-items:center;gap:14px}
+.icon-btn{
+  background:none;border:none;color:#fff;cursor:pointer;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));
+}
+.icon-btn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn.active svg{stroke:#FFCC00;fill:#FFCC00}
 
-/* MODE TABS */
-.mode-tabs{
-  display:flex;background:rgba(0,0,0,.55);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+/* GPS chip */
+.gps-chip{
+  font-size:11px;background:rgba(0,0,0,.55);color:#fff;
+  padding:4px 10px;border-radius:99px;font-weight:600;
+  display:flex;align-items:center;gap:4px;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
-.mode-tabs button{
-  flex:1;background:none;border:none;color:#bbb;padding:7px;font-size:12px;font-weight:700;
-  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
-}
-.mode-tabs button.active{color:#C9A227;border-bottom:2px solid #C9A227}
+.gps-chip.ok{color:#34C759}
+.gps-chip.err{color:#FF3B30}
 
-/* WATERMARK COMPACT (di atas) */
-.wm-compact{
-  background:rgba(0,0,0,.55);
-  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  padding:5px 12px;font-size:10px;border-bottom:1px solid rgba(255,255,255,.06);
-  cursor:pointer;
+/* WATERMARK FLOAT — pojok kiri atas di bawah top icons */
+.wm-float{
+  position:absolute;
+  top:calc(env(safe-area-inset-top,0px) + 58px);
+  left:16px;
+  font-size:11px;line-height:1.4;
+  color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.7);
+  max-width:75%;
+  pointer-events:none;
 }
-.wm-row{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wm-row + .wm-row{margin-top:1px}
-.wm-gold{color:#C9A227;font-weight:800;font-size:10px;flex-shrink:0}
-.wm-dot{color:#666}
-.wm-loc{color:#ddd;font-size:9.5px}
-.wm-loc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-
-.spacer{flex:1}
+.wm-float .wm-brand{
+  color:#FFCC00;font-weight:800;font-size:11px;letter-spacing:.3px;
+  text-shadow:0 1px 4px rgba(0,0,0,.9);
+}
+.wm-float .wm-line{
+  display:flex;align-items:center;gap:4px;
+  font-size:10.5px;opacity:.95;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.wm-float .wm-line + .wm-line{margin-top:1px}
 
 /* REC BADGE */
 .rec-badge{
-  position:absolute;top:calc(env(safe-area-inset-top,0px) + 120px);left:12px;
-  background:#FF3B30;color:#fff;padding:3px 9px;border-radius:99px;
-  font-size:10px;font-weight:700;display:none;align-items:center;gap:5px;z-index:6;
+  position:absolute;
+  top:calc(env(safe-area-inset-top,0px) + 58px);
+  right:16px;
+  background:rgba(255,59,48,.9);color:#fff;
+  padding:3px 10px;border-radius:99px;
+  font-size:11px;font-weight:700;
+  display:none;align-items:center;gap:5px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
 .rec-badge.show{display:flex}
-.rec-dot{width:6px;height:6px;background:#fff;border-radius:50%;animation:blink 1s infinite}
+.rec-dot{width:7px;height:7px;background:#fff;border-radius:50%;animation:blink 1s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
 
-/* INFO BAR compact (auto-hide mode FOTO) */
-.info-bar{
-  display:flex;gap:6px;padding:5px 10px;background:rgba(0,0,0,.65);
-  font-size:9.5px;overflow-x:auto;white-space:nowrap;
-  border-top:1px solid rgba(255,255,255,.06);
-  transition:max-height .25s ease, padding .25s ease, opacity .25s ease;
-  max-height:30px;
+/* MODE SELECTOR — text horizontal (mirip iOS) */
+.mode-select{
+  position:absolute;
+  left:0;right:0;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 148px);
+  display:flex;justify-content:center;gap:22px;
+  font-size:13px;font-weight:600;
+  pointer-events:auto;
 }
-.info-bar.hide{max-height:0;padding-top:0;padding-bottom:0;opacity:0;border-top:none;overflow:hidden}
-.info-bar::-webkit-scrollbar{display:none}
-.info-bar span{background:rgba(255,255,255,.08);padding:3px 8px;border-radius:99px;flex-shrink:0;display:flex;align-items:center;gap:4px}
-
-/* PANEL BAWAH */
-.bottom-panel{background:rgba(0,0,0,.72)}
-
-/* CONTROLS */
-.controls{display:flex;align-items:center;justify-content:space-between;padding:8px 22px}
-.ctrl-btn{width:44px;height:44px;border-radius:50%;border:2px solid #444;background:rgba(30,30,30,.85);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.ctrl-btn.active{background:#C9A227;color:#000;border-color:#C9A227}
-.shutter{width:62px;height:62px;border-radius:50%;border:4px solid #fff;background:#C9A227;cursor:pointer;box-shadow:0 0 0 4px rgba(201,162,39,.25);display:flex;align-items:center;justify-content:center;color:#000}
-.shutter:active{transform:scale(.92)}
-.shutter.recording{background:#FF3B30;border-color:#fff;animation:pulse 1s infinite}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(255,59,48,.3)}50%{box-shadow:0 0 0 8px rgba(255,59,48,.1)}}
-
-/* STRIP: auto + galeri */
-.strip{
-  display:flex;align-items:center;gap:8px;
-  padding:4px 12px 6px;border-top:1px solid rgba(255,255,255,.06);
+.mode-select span{
+  color:rgba(255,255,255,.55);
+  cursor:pointer;
+  transition:color .2s;
+  text-shadow:0 1px 4px rgba(0,0,0,.9);
+  text-transform:uppercase;letter-spacing:.6px;
 }
-.auto-mini{display:flex;align-items:center;gap:6px;font-size:10px;color:#ccc;flex-shrink:0}
-.auto-mini .sw{width:34px;height:20px}
-.auto-mini .sw i{width:16px;height:16px}
-.auto-mini .sw.on i{left:16px}
+.mode-select span.active{color:#FFCC00;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 10px rgba(255,204,0,.4)}
 
-.mini-gallery{display:flex;gap:6px;overflow-x:auto;align-items:center;flex:1;min-width:0}
-.mini-gallery::-webkit-scrollbar{display:none}
-.mini-gallery .thumb{width:30px;height:30px;border-radius:5px;object-fit:cover;border:2px solid #C9A227;flex-shrink:0;cursor:pointer}
-.mini-gallery .empty{font-size:9.5px;color:#999;white-space:nowrap}
-
-/* BOTTOM NAV (bisa disembunyikan) */
-.bottom-nav{
-  display:flex;justify-content:space-around;
-  padding:4px 0 calc(env(safe-area-inset-bottom,0px) + 4px);
-  background:rgba(0,0,0,.92);border-top:1px solid rgba(255,255,255,.08);
-  font-size:9px;color:#888;text-align:center;
-  transition:max-height .25s ease, padding .25s ease, opacity .25s ease;
-  max-height:60px;overflow:hidden;
+/* BOTTOM CONTROLS — row: galeri | shutter | switch */
+.bottom-controls{
+  position:absolute;
+  left:0;right:0;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 30px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;
 }
-.bottom-nav.hide{max-height:0;padding-top:0;padding-bottom:0;opacity:0;border-top:none}
-.bottom-nav div{cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:1px 6px}
-.bottom-nav div.active{color:#C9A227}
-.bottom-nav .nav-icon{width:16px;height:16px}
-
-.copyright{
-  text-align:center;font-size:8px;color:#666;
-  padding:1px 0 calc(env(safe-area-inset-bottom,0px) + 1px);background:#000;
-  transition:opacity .25s ease, max-height .25s ease;
-  max-height:20px;overflow:hidden;
+.side-btn{
+  background:none;border:none;cursor:pointer;
+  width:52px;height:52px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));
 }
-.copyright.hide{max-height:0;padding:0;opacity:0}
+.side-btn svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side-btn.gallery-thumb{
+  border:2px solid #fff;border-radius:10px;overflow:hidden;padding:0;
+  width:48px;height:48px;background:#222;
+}
+.side-btn.gallery-thumb img{width:100%;height:100%;object-fit:cover}
+.side-btn.gallery-thumb .ph{
+  font-size:10px;color:#aaa;display:flex;align-items:center;justify-content:center;width:100%;height:100%;
+}
 
-/* SWITCH */
-.sw{background:#444;border-radius:99px;border:none;position:relative;flex-shrink:0;cursor:pointer;transition:background .2s}
-.sw.on{background:#34C759}
-.sw i{position:absolute;top:2px;left:2px;background:#fff;border-radius:50%;display:block;transition:left .2s}
+/* SHUTTER — bulat besar seperti native */
+.shutter{
+  width:78px;height:78px;border-radius:50%;
+  background:#fff;border:5px solid #fff;
+  cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 3px rgba(0,0,0,.15),0 2px 10px rgba(0,0,0,.4);
+  transition:transform .1s;
+  padding:0;
+}
+.shutter:active{transform:scale(.94)}
+.shutter .inner{
+  width:64px;height:64px;border-radius:50%;
+  background:#fff;border:1px solid #ccc;
+}
+.shutter.recording{background:#FF3B30;border-color:#FF3B30}
+.shutter.recording .inner{
+  width:32px;height:32px;border-radius:6px;background:#fff;border:none;
+}
 
-/* ===== GALLERY / MODAL FULLSCREEN ===== */
+/* TOGGLE AUTO SIMPAN — mini text di atas galeri */
+.auto-badge{
+  position:absolute;
+  left:16px;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 168px);
+  font-size:10px;color:rgba(255,255,255,.85);
+  background:rgba(0,0,0,.55);
+  padding:3px 8px;border-radius:99px;
+  display:flex;align-items:center;gap:5px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  cursor:pointer;
+}
+.auto-badge.on{color:#34C759}
+.auto-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 240px);left:50%;transform:translateX(-50%);
+  background:rgba(255,255,255,.95);color:#000;padding:10px 16px;border-radius:12px;
+  font-size:12px;z-index:500;display:none;white-space:normal;text-align:center;
+  max-width:85%;line-height:1.5;box-shadow:0 4px 20px rgba(0,0,0,.4);
+}
+.toast.show{display:block}
+
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50;transition:opacity .15s}
+
+/* ==== GALLERY / MODAL (fullscreen tetap normal) ==== */
 .gallery{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
 .gallery.show{display:flex}
-.gallery img,.gallery video{width:100%;flex:1;object-fit:contain;background:#111;min-height:0}
+.gallery img,.gallery video{width:100%;flex:1;object-fit:contain;background:#000;min-height:0}
 .gallery .btns{display:flex;flex-direction:column;gap:8px;padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px)}
 .btn-gold{background:#C9A227;color:#000;border:none;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
 .btn-green{background:#34C759;color:#000;border:none;padding:12px;border-radius:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-size:13px}
@@ -158,136 +190,131 @@ svg.nav-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1
 .hint-box{background:#1a2a1a;border:1px solid #34C759;border-radius:12px;padding:11px;font-size:12px;line-height:1.6;margin:8px 12px}
 .hint-box.off{background:#2a1a1a;border-color:#FF5252}
 
-.toast{
-  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 100px);left:50%;transform:translateX(-50%);
-  background:#fff;color:#000;padding:9px 14px;border-radius:12px;font-size:11px;z-index:500;
-  display:none;white-space:normal;text-align:center;max-width:90%;line-height:1.5;
-}
-.toast.show{display:block}
-#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50;transition:opacity .15s}
-
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;padding:20px;overflow-y:auto}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:300;padding:20px;overflow-y:auto}
 .modal.show{display:block}
-.modal-box{background:#1a1a1a;max-width:380px;margin:20px auto;padding:18px;border-radius:18px;font-size:13px;line-height:1.6}
+.modal-box{background:#1c1c1e;max-width:380px;margin:20px auto;padding:18px;border-radius:18px;font-size:13px;line-height:1.6}
 .version-badge{display:inline-block;background:rgba(201,162,39,.18);border:1px solid #C9A227;color:#C9A227;font-size:10px;padding:3px 10px;border-radius:99px;letter-spacing:1px;font-weight:700;margin-top:8px}
 
-.debug{position:fixed;top:calc(env(safe-area-inset-top,0px) + 90px);left:12px;right:12px;font-size:10px;color:#FF5252;text-align:center;padding:6px;background:rgba(32,0,0,.9);z-index:20;border-radius:8px;display:none}
+.debug{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);left:12px;right:12px;font-size:10px;color:#FF5252;text-align:center;padding:6px;background:rgba(32,0,0,.9);z-index:20;border-radius:8px;display:none}
 
-@media (max-width:360px){
-  .ctrl-btn{width:40px;height:40px}
-  .shutter{width:56px;height:56px}
-  .brand small{display:none}
+/* ==== MENU LIST (pojok kanan atas) ==== */
+.menu-list{display:flex;flex-direction:column;gap:2px}
+.menu-list button{
+  background:none;border:none;color:#fff;
+  padding:14px 16px;text-align:left;font-size:14px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid #2a2a2c;cursor:pointer;
 }
+.menu-list button:last-child{border-bottom:none}
+.menu-list button:active{background:#2a2a2c}
 </style>
 </head>
 <body>
 
-<div class="app">
-  <div id="flash"></div>
+<div id="flash"></div>
 
-  <!-- KAMERA FULLSCREEN -->
-  <div class="cam-stage">
-    <video id="video" autoplay playsinline muted></video>
+<!-- KAMERA FULLSCREEN -->
+<div class="cam-stage">
+  <video id="video" autoplay playsinline muted></video>
+</div>
+
+<!-- FLOATING UI -->
+<div class="ui">
+
+  <!-- TOP ICONS -->
+  <div class="top-icons">
+    <div class="left">
+      <button class="icon-btn" onclick="toggleFlash()" id="flashBtn" title="Flash">
+        <svg viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg>
+      </button>
+      <button class="icon-btn" onclick="switchCamera()" title="Ganti Kamera">
+        <svg viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+      </button>
+    </div>
+    <div class="right">
+      <span class="gps-chip" id="gpsBadge">GPS…</span>
+      <button class="icon-btn" onclick="openMainMenu()" title="Menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
   </div>
 
-  <!-- OVERLAY UI -->
-  <div class="ui">
+  <!-- WATERMARK FLOAT -->
+  <div class="wm-float">
+    <div class="wm-brand">CamLok <span id="wmModeLabel">PHOTO</span></div>
+    <div class="wm-line"><span id="ovDate">Memuat...</span></div>
+    <div class="wm-line"><svg class="icon-sm" viewBox="0 0 24 24" style="stroke:currentColor"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> <span id="ovLoc">Mencari lokasi...</span></div>
+    <div class="wm-line" style="font-size:9.5px;opacity:.75"><span id="ovCoord">Lat: - , Lon: -</span></div>
+  </div>
 
-    <!-- TOPBAR -->
-    <div class="topbar">
-      <div class="brand" onclick="goCamera()" oncontextmenu="openQuickMenu(event);return false;">
-        <img src="camlok-logo.png" class="logo-img" width="28" height="28" alt="CamLok" onerror="this.style.visibility='hidden'">
-        <div><b>Cam<span style="color:#C9A227">Lok</span></b><small>V1.3</small></div>
-      </div>
-      <span class="gps-pill" id="gpsBadge"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> GPS</span>
+  <!-- REC BADGE -->
+  <div class="rec-badge" id="recBadge"><span class="rec-dot"></span> REC <span id="recTime">00:00</span></div>
+
+  <!-- AUTO SIMPAN BADGE -->
+  <div class="auto-badge on" id="autoBadge" onclick="toggleAuto()">
+    <span class="dot"></span><span id="autoLabel">Auto Simpan ON</span>
+  </div>
+
+  <!-- MODE SELECTOR (teks) -->
+  <div class="mode-select">
+    <span id="tabFoto" class="active" onclick="setMode('foto')">Foto</span>
+    <span id="tabVideo" onclick="setMode('video')">Video</span>
+  </div>
+
+  <!-- BOTTOM CONTROLS -->
+  <div class="bottom-controls">
+    <!-- Galeri thumb kiri -->
+    <button class="side-btn gallery-thumb" id="galleryThumbBtn" onclick="openGalleryPage()">
+      <div class="ph" id="galleryThumbEmpty">—</div>
+      <img id="galleryThumbImg" style="display:none">
+    </button>
+
+    <!-- Shutter -->
+    <button class="shutter" id="shutterBtn" onclick="onShutter()">
+      <div class="inner"></div>
+    </button>
+
+    <!-- Placeholder kanan supaya seimbang (bisa diisi info) -->
+    <button class="side-btn" onclick="toggleInfo()" title="Info">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    </button>
+  </div>
+
+  <!-- DEBUG -->
+  <div class="debug" id="debugBar">Kamera belum siap...</div>
+</div>
+
+<!-- ====== MAIN MENU (popup) ====== -->
+<div class="modal" id="mainMenuModal">
+  <div class="modal-box" style="max-width:320px;padding:0;overflow:hidden">
+    <div style="padding:16px;text-align:center;border-bottom:1px solid #2a2a2c">
+      <img src="camlok-logo.png" width="44" height="44" style="border-radius:10px" onerror="this.style.visibility='hidden'">
+      <p style="font-weight:700;margin-top:6px">CamLok V1.4</p>
+      <p style="color:#888;font-size:11px">Kamera + Tanggal + Lokasi</p>
     </div>
-
-    <!-- MODE TABS -->
-    <div class="mode-tabs">
-      <button id="tabFoto" class="active" onclick="setMode('foto')"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg> FOTO</button>
-      <button id="tabVideo" onclick="setMode('video')"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg> VIDEO</button>
+    <div class="menu-list">
+      <button onclick="closeMainMenu();openGalleryPage()">🖼️ Galeri CamLok</button>
+      <button onclick="closeMainMenu();toggleInfo()">ℹ️ Info Kamera</button>
+      <button onclick="closeMainMenu();openInfo()">📱 Tentang CamLok</button>
+      <button onclick="closeMainMenu();openDonate()">♥️ Dukung CamLok</button>
     </div>
-
-    <!-- WATERMARK COMPACT -->
-    <div class="wm-compact" onclick="goCamera()" oncontextmenu="openQuickMenu(event);return false;">
-      <div class="wm-row">
-        <span class="wm-gold">CamLok <span id="wmModeLabel">TIMESTAMP</span></span>
-        <span class="wm-dot">•</span>
-        <span id="ovDate">Memuat...</span>
-      </div>
-      <div class="wm-row wm-loc">
-        <svg class="icon-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <span id="ovLoc">Mencari lokasi...</span>
-      </div>
-    </div>
-
-    <!-- REC BADGE -->
-    <div class="rec-badge" id="recBadge"><span class="rec-dot"></span> REC <span id="recTime">00:00</span></div>
-
-    <!-- SPACER -->
-    <div class="spacer"></div>
-
-    <!-- INFO BAR (auto-hide mode FOTO) -->
-    <div class="info-bar hide" id="infoBar">
-      <span id="infoCam">📷 Belakang</span>
-      <span id="infoRes">1080p</span>
-      <span id="infoCity">Kota: -</span>
-      <span id="ovCoord">Lat: - , Lon: -</span>
-    </div>
-
-    <!-- PANEL BAWAH -->
-    <div class="bottom-panel">
-
-      <!-- CONTROLS -->
-      <div class="controls">
-        <button class="ctrl-btn" onclick="toggleFlash()" id="flashBtn"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></button>
-        <button class="shutter" id="shutterBtn" onclick="onShutter()"><svg class="icon" id="shutterIcon" style="width:26px;height:26px" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-        <button class="ctrl-btn" onclick="switchCamera()"><svg class="icon" style="width:20px;height:20px" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></button>
-      </div>
-
-      <!-- STRIP: auto + galeri -->
-      <div class="strip">
-        <div class="auto-mini">
-          <span>Auto Simpan</span>
-          <button class="sw on" id="autoSw" onclick="toggleAuto()"><i></i></button>
-        </div>
-        <div class="mini-gallery" id="miniGallery">
-          <span class="empty">Galeri: <b id="galCount" style="color:#C9A227">0 foto</b></span>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM NAV (bisa disembunyikan) -->
-    <div class="bottom-nav hide" id="bottomNav">
-      <div id="navKamera" class="active" onclick="goCamera()"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Kamera</div>
-      <div id="navGaleri" onclick="openGalleryPage()"><svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>Galeri</div>
-      <div onclick="openDonate()"><svg class="nav-icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Donate</div>
-      <div onclick="openInfo()"><svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>Tentang</div>
-    </div>
-    <p class="copyright hide" id="copyrightBar">© 2026 CamLok • Edho Tensei • V1.3</p>
   </div>
 </div>
 
-<!-- QUICK MENU (long-press / right-click) -->
-<div class="modal" id="quickMenuModal">
-  <div class="modal-box" style="max-width:280px">
-    <p style="text-align:center;color:#C9A227;font-weight:800;margin-bottom:12px">Menu Cepat</p>
-    <button class="btn-outline" style="width:100%;margin-bottom:8px" onclick="closeQuickMenu();openGalleryPage()">🖼 Buka Galeri CamLok</button>
-    <button class="btn-outline" style="width:100%;margin-bottom:8px" onclick="closeQuickMenu();toggleNav()">📱 Tampilkan/Sembunyikan Nav</button>
-    <button class="btn-outline" style="width:100%;margin-bottom:8px" onclick="closeQuickMenu();toggleInfoBar()">ℹ️ Tampilkan/Sembunyikan Info</button>
-    <button class="btn-gold" style="width:100%;margin-bottom:8px" onclick="closeQuickMenu();openDonate()">♥ Donate</button>
-    <button class="btn-outline" style="width:100%" onclick="closeQuickMenu();openInfo()">Tentang CamLok</button>
+<!-- INFO SHEET -->
+<div class="modal" id="infoSheet">
+  <div class="modal-box" style="max-width:320px">
+    <p style="font-weight:700;margin-bottom:10px;color:#C9A227">Info Kamera</p>
+    <p style="font-size:12px;line-height:2;color:#ddd" id="infoSheetContent">—</p>
+    <button class="btn-outline" style="width:100%;margin-top:14px" onclick="closeInfoSheet()">Tutup</button>
   </div>
 </div>
-
-<!-- DEBUG -->
-<div class="debug" id="debugBar">Kamera belum siap...</div>
 
 <!-- GALLERY RESULT -->
 <div class="gallery" id="gallery">
-  <div style="display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;align-items:center">
-    <b id="resultTitle" style="display:flex;align-items:center;gap:8px;font-size:13px"><svg class="icon-sm" style="stroke:#C9A227" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil</b>
-    <span onclick="closeGallery()" style="cursor:pointer;display:flex;align-items:center;gap:4px;font-size:12px"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Tutup</span>
+  <div style="display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;align-items:center;background:#000">
+    <b id="resultTitle" style="display:flex;align-items:center;gap:8px;font-size:13px"><svg class="icon-sm" style="stroke:#FFCC00" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil</b>
+    <span onclick="closeGallery()" style="cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Tutup</span>
   </div>
   <img id="resultImg" style="display:none">
   <video id="resultVideo" controls playsinline style="display:none"></video>
@@ -295,20 +322,20 @@ svg.nav-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1
   <div class="btns">
     <button class="btn-green" onclick="saveToGalleryHP()"><svg class="icon-sm" style="stroke:#000" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg> Simpan ke Galeri HP</button>
     <div class="btn-row">
-      <button class="btn-outline" onclick="closeGallery()"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Foto Lagi</button>
-      <button class="btn-gold" onclick="downloadPhoto()"><svg class="icon-sm" style="stroke:#000" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg> Download</button>
+      <button class="btn-outline" onclick="closeGallery()">Foto Lagi</button>
+      <button class="btn-gold" onclick="downloadPhoto()">Download</button>
     </div>
   </div>
 </div>
 
 <!-- GALLERY PAGE -->
 <div class="gallery" id="galleryPage">
-  <div style="display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;align-items:center">
+  <div style="display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;align-items:center;background:#000">
     <b>Galeri CamLok • <span id="galPageCount">0</span> Foto</b>
     <span onclick="closeGalleryPage()" style="cursor:pointer">Tutup</span>
   </div>
-  <div id="galGrid" style="flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start"></div>
-  <div style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px)"><button class="btn-outline" style="width:100%" onclick="clearGallery()">Hapus Semua Foto di CamLok</button></div>
+  <div id="galGrid" style="flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;background:#000"></div>
+  <div style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#000"><button class="btn-outline" style="width:100%" onclick="clearGallery()">Hapus Semua Foto</button></div>
 </div>
 
 <!-- DONATE MODAL -->
@@ -317,15 +344,14 @@ svg.nav-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1
     <button onclick="closeDonate()" style="float:right;background:#333;color:#fff;border:none;padding:6px 12px;border-radius:99px;cursor:pointer">✕</button>
     <div style="text-align:center">
       <img src="camlok-logo.png" width="52" height="52" style="border-radius:12px" onerror="this.style.visibility='hidden'">
-      <h2 style="margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px"><svg class="icon" style="stroke:#C9A227" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Dukung CamLok</h2>
+      <h2 style="margin-top:8px">Dukung CamLok</h2>
       <p style="color:#aaa">Biar CamLok terus update & gratis.</p>
-      <span class="version-badge">VERSI 1.3 • EDHO TENSEI</span>
     </div>
     <div style="background:#222;border:1px solid #C9A227;border-radius:12px;padding:14px;margin-top:14px;text-align:center">
       <p style="color:#C9A227;font-weight:700">DANA / OVO</p>
       <p style="font-size:22px;font-weight:800;letter-spacing:1px;margin:6px 0">0819-0883-0799</p>
       <p style="color:#aaa">a.n Zaidun Efendi</p>
-      <button class="btn-gold" style="width:100%;margin-top:10px" onclick="copyDonate()"><svg class="icon-sm" style="stroke:#000" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg> Salin Nomor</button>
+      <button class="btn-gold" style="width:100%;margin-top:10px" onclick="copyDonate()">Salin Nomor</button>
     </div>
   </div>
 </div>
@@ -336,10 +362,9 @@ svg.nav-icon{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1
     <button onclick="closeInfo()" style="float:right;background:#333;color:#fff;border:none;padding:6px 12px;border-radius:99px;cursor:pointer">✕</button>
     <img src="camlok-logo.png" width="60" height="60" style="border-radius:14px" onerror="this.style.visibility='hidden'">
     <h2 style="margin-top:8px">CamLok</h2>
-    <p style="color:#aaa">Versi 1.3 • Kamera + Tanggal + Lokasi</p>
-    <p style="margin-top:10px">Foto: jepret, Share Sheet otomatis kebuka, pilih <b>Simpan Gambar</b>. Video: pindah ke tab VIDEO, pencet tombol merah, pencet lagi untuk stop, pilih <b>Simpan Video</b>.</p>
-    <p style="margin-top:8px;color:#C9A227;font-size:11px">💡 Tips: long-press logo CamLok untuk menu cepat</p>
-    <span class="version-badge">VERSI 1.3</span>
+    <p style="color:#aaa">Versi 1.4 • Native Camera Style</p>
+    <p style="margin-top:10px;font-size:12px">Foto: jepret, Share Sheet otomatis kebuka. Video: pindah ke tab VIDEO, pencet tombol merah, pencet lagi untuk stop.</p>
+    <span class="version-badge">VERSI 1.4</span>
   </div>
 </div>
 
@@ -367,14 +392,11 @@ let recTimer = null;
 let recSec = 0;
 let geoCache = { lat: null, lon: null, addr: '', city: '', ts: 0 };
 let lastObjectURL = null;
-let navHidden = true;   // bottom nav default disembunyikan
-let infoHidden = true;  // info bar default disembunyikan
 
 const LS_KEY = 'camlok_v1_photos';
 const MAX_PHOTOS = 12;
 const THUMB_MAX = 400;
 
-/* ================== INIT ================== */
 try { savedPhotos = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch(e){ savedPhotos = []; }
 
 /* ================== TOAST ================== */
@@ -383,13 +405,14 @@ function toast(m){
   t.innerText = m;
   t.classList.add('show');
   clearTimeout(t._timer);
-  t._timer = setTimeout(()=>t.classList.remove('show'), 3500);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 3000);
 }
 
 /* ================== AUTO SAVE ================== */
 function toggleAuto(){
   autoSave = !autoSave;
-  $('autoSw').classList.toggle('on', autoSave);
+  $('autoBadge').classList.toggle('on', autoSave);
+  $('autoLabel').innerText = autoSave ? 'Auto Simpan ON' : 'Auto Simpan OFF';
   updateHintBox();
   toast(autoSave ? 'Auto Simpan: ON' : 'Auto Simpan: OFF');
 }
@@ -398,37 +421,12 @@ function updateHintBox(){
   if(!h) return;
   if(autoSave){
     h.classList.remove('off');
-    h.innerHTML = 'Auto Simpan ON: habis jepret / rekam, Share Sheet otomatis kebuka. Tinggal pilih <b>Simpan Gambar / Simpan Video</b>.';
+    h.innerHTML = 'Auto Simpan ON: habis jepret / rekam, Share Sheet otomatis kebuka.';
   } else {
     h.classList.add('off');
-    h.innerHTML = 'Auto Simpan OFF: tekan tombol hijau untuk simpan ke Galeri HP, atau tombol gold untuk Download.';
+    h.innerHTML = 'Auto Simpan OFF: tekan tombol hijau untuk simpan ke Galeri HP.';
   }
 }
-
-/* ================== NAV / INFO TOGGLE ================== */
-function toggleNav(){
-  navHidden = !navHidden;
-  $('bottomNav').classList.toggle('hide', navHidden);
-  $('copyrightBar').classList.toggle('hide', navHidden);
-  if(!navHidden) toast('Nav ditampilkan');
-}
-function toggleInfoBar(){
-  infoHidden = !infoHidden;
-  $('infoBar').classList.toggle('hide', infoHidden);
-  if(!infoHidden) toast('Info ditampilkan');
-}
-function syncInfoBarVisibility(){
-  // info bar hanya muncul otomatis di mode video
-  let show = (mode === 'video') && !infoHidden;
-  $('infoBar').classList.toggle('hide', !show);
-}
-
-/* ================== QUICK MENU ================== */
-function openQuickMenu(e){
-  if(e) e.preventDefault();
-  $('quickMenuModal').classList.add('show');
-}
-function closeQuickMenu(){ $('quickMenuModal').classList.remove('show'); }
 
 /* ================== MODE ================== */
 function setMode(m){
@@ -441,16 +439,9 @@ function setMode(m){
   mode = m;
   $('tabFoto').classList.toggle('active', m === 'foto');
   $('tabVideo').classList.toggle('active', m === 'video');
-  $('wmModeLabel').innerText = m === 'foto' ? 'TIMESTAMP' : 'VIDEO';
+  $('wmModeLabel').innerText = m === 'foto' ? 'PHOTO' : 'VIDEO';
   let btn = $('shutterBtn');
-  let icon = $('shutterIcon');
-  if(m === 'foto'){
-    btn.classList.remove('recording');
-    icon.innerHTML = '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>';
-  } else {
-    icon.innerHTML = '<circle cx="12" cy="12" r="6" fill="white" stroke="none"/>';
-  }
-  syncInfoBarVisibility();
+  btn.classList.remove('recording');
   if(needRestart) startCamera(true);
 }
 
@@ -479,15 +470,20 @@ async function startCamera(silent){
     $('flashBtn').classList.remove('active');
 
     video.classList.toggle('mirror', facing === 'user');
-    $('infoCam').innerHTML = '📷 ' + (facing === 'environment' ? 'Belakang' : 'Depan');
+
     let s = track.getSettings();
-    $('infoRes').innerHTML = s.width ? (s.width + 'x' + s.height) : '-';
+    let infoText = 'Kamera: ' + (facing === 'environment' ? 'Belakang' : 'Depan') + '\n';
+    infoText += 'Resolusi: ' + (s.width ? s.width + '×' + s.height : '-') + '\n';
+    infoText += 'Kota: ' + lastCity + '\n';
+    infoText += 'Koordinat: ' + (lastLat ? lastLat.toFixed(6) + ', ' + lastLon.toFixed(6) : '-');
+    $('infoSheetContent').innerText = infoText;
+
     $('debugBar').style.display = 'none';
     if(!silent) toast(facing === 'environment' ? 'Kamera Belakang siap' : 'Kamera Depan siap');
   }catch(e){
     stream = oldStream;
     $('debugBar').style.display = 'block';
-    $('debugBar').innerText = 'Kamera gagal: ' + e.message + ' — Buka di Safari/Chrome, izinkan Kamera & Mikrofon';
+    $('debugBar').innerText = 'Kamera gagal: ' + e.message;
   }
 }
 startCamera();
@@ -513,21 +509,22 @@ async function toggleFlash(){
 function getLocation(){
   if(document.hidden) return;
   if(!navigator.geolocation){
-    $('gpsBadge').innerText = 'GPS: Tidak Didukung';
+    $('gpsBadge').innerText = 'GPS: N/A';
     return;
   }
   navigator.geolocation.getCurrentPosition(async (pos)=>{
     lastLat = pos.coords.latitude;
     lastLon = pos.coords.longitude;
-    $('gpsBadge').innerHTML = '<svg class="icon-sm" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> GPS: Aktif';
+    $('gpsBadge').innerText = 'GPS ✓';
+    $('gpsBadge').className = 'gps-chip ok';
     $('ovCoord').innerText = 'Lat: ' + lastLat.toFixed(6) + ' , Lon: ' + lastLon.toFixed(6);
+
     let now = Date.now();
     if(geoCache.lat !== null && geoCache.ts && (now - geoCache.ts < 5*60*1000)
        && Math.abs(geoCache.lat - lastLat) < 0.001 && Math.abs(geoCache.lon - lastLon) < 0.001){
       lastAddr = geoCache.addr;
       lastCity = geoCache.city;
       $('ovLoc').innerText = lastAddr;
-      $('infoCity').innerHTML = '🏙 ' + lastCity;
       return;
     }
     try{
@@ -537,13 +534,13 @@ function getLocation(){
       lastCity = j.city || j.locality || '-';
       geoCache = { lat: lastLat, lon: lastLon, addr: lastAddr, city: lastCity, ts: now };
       $('ovLoc').innerText = lastAddr;
-      $('infoCity').innerHTML = '🏙 ' + lastCity;
     }catch(e){
       $('ovLoc').innerText = 'Lokasi GPS Aktif';
     }
   }, (err)=>{
-    $('gpsBadge').innerText = 'GPS: Izin Ditolak';
-    $('ovLoc').innerText = 'Lokasi tidak aktif - Izinkan GPS';
+    $('gpsBadge').innerText = 'GPS ✕';
+    $('gpsBadge').className = 'gps-chip err';
+    $('ovLoc').innerText = 'Lokasi tidak aktif';
   }, { enableHighAccuracy: true, timeout: 10000 });
 }
 getLocation();
@@ -553,7 +550,7 @@ document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) getLoca
 /* ================== CLOCK ================== */
 function updateClock(){
   let now = new Date();
-  let tgl = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  let tgl = now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
   let jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   $('ovDate').innerText = tgl + ' • ' + jam;
 }
@@ -588,19 +585,18 @@ function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines){
 
 /* ================== GALLERY LOCAL ================== */
 function renderMiniGallery(){
-  let box = $('miniGallery');
   let cnt = $('galCount');
   if(cnt) cnt.innerText = savedPhotos.length + ' foto';
-  if(!savedPhotos.length){
-    box.innerHTML = '<span class="empty">Galeri: <b style="color:#C9A227">0 foto</b></span>';
-    return;
+  let thumbImg = $('galleryThumbImg');
+  let thumbEmpty = $('galleryThumbEmpty');
+  if(savedPhotos.length){
+    thumbImg.src = savedPhotos[savedPhotos.length - 1].thumb;
+    thumbImg.style.display = 'block';
+    thumbEmpty.style.display = 'none';
+  } else {
+    thumbImg.style.display = 'none';
+    thumbEmpty.style.display = 'flex';
   }
-  let html = '<span style="font-size:9.5px;color:#C9A227;white-space:nowrap">' + savedPhotos.length + ' foto</span>';
-  for(let i = savedPhotos.length - 1; i >= Math.max(0, savedPhotos.length - 6); i--){
-    let s = savedPhotos[i];
-    html += '<img class="thumb" src="' + s.thumb + '" onclick="openSavedPhoto(' + i + ')">';
-  }
-  box.innerHTML = html;
 }
 
 function makeThumb(dataUrl){
@@ -626,7 +622,7 @@ async function saveToLocalGallery(data, thumb, name, type){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify(savedPhotos));
   }catch(e){
-    toast('Penyimpanan lokal penuh, foto lama dihapus');
+    toast('Penyimpanan lokal penuh');
     savedPhotos = savedPhotos.slice(-3);
     try{ localStorage.setItem(LS_KEY, JSON.stringify(savedPhotos)); }catch(_){}
   }
@@ -640,7 +636,7 @@ function openSavedPhoto(idx){
   lastPhotoData = '';
   lastBlob = null;
   lastPhotoName = s.name;
-  $('resultTitle').innerHTML = '<svg class="icon-sm" style="stroke:#C9A227" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil Foto';
+  $('resultTitle').innerHTML = '<svg class="icon-sm" style="stroke:#FFCC00" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil Foto';
   $('resultVideo').style.display = 'none';
   let img = $('resultImg');
   img.style.display = 'block';
@@ -654,7 +650,7 @@ function openGalleryPage(){
   $('galPageCount').innerText = savedPhotos.length;
   let grid = $('galGrid');
   if(!savedPhotos.length){
-    grid.innerHTML = '<p style="color:#888;grid-column:1/3;text-align:center;padding:30px">Belum ada foto. Jepret dulu ya.</p>';
+    grid.innerHTML = '<p style="color:#888;grid-column:1/3;text-align:center;padding:30px">Belum ada foto.</p>';
     return;
   }
   let html = '';
@@ -664,16 +660,15 @@ function openGalleryPage(){
   }
   grid.innerHTML = html;
 }
-
 function closeGalleryPage(){ $('galleryPage').classList.remove('show'); }
 
 function clearGallery(){
-  if(confirm('Hapus semua foto di CamLok?')){
+  if(confirm('Hapus semua foto?')){
     savedPhotos = [];
     localStorage.removeItem(LS_KEY);
     renderMiniGallery();
     openGalleryPage();
-    toast('Galeri CamLok dikosongkan');
+    toast('Galeri dikosongkan');
   }
 }
 renderMiniGallery();
@@ -681,7 +676,7 @@ renderMiniGallery();
 /* ================== PHOTO ================== */
 function takePhoto(){
   if(!stream || !video.videoWidth){
-    toast('Kamera belum siap, tunggu 2 detik lalu jepret lagi');
+    toast('Kamera belum siap');
     return;
   }
   let f = $('flash');
@@ -729,7 +724,7 @@ function takePhoto(){
 
   ctx.fillStyle = '#C9A227';
   ctx.font = '800 ' + fs1 + 'px Arial, sans-serif';
-  ctx.fillText('CamLok • TIMESTAMP • V1.3', pad, cursorY);
+  ctx.fillText('CamLok • TIMESTAMP • V1.4', pad, cursorY);
   cursorY += gap + fs2;
 
   ctx.fillStyle = '#FFFFFF';
@@ -739,14 +734,14 @@ function takePhoto(){
 
   ctx.fillStyle = '#DDDDDD';
   ctx.font = '400 ' + fs3 + 'px Arial, sans-serif';
-  let locLine = lastLat ? ('Lokasi: ' + lastAddr) : 'Lokasi: GPS tidak aktif - izinkan GPS';
+  let locLine = lastLat ? ('Lokasi: ' + lastAddr) : 'Lokasi: GPS tidak aktif';
   wrapText(ctx, locLine, pad, cursorY, W - pad * 2, fs3 + 2, 2);
 
   ctx.fillStyle = '#AAAAAA';
   ctx.font = '400 ' + fs4 + 'px Arial, sans-serif';
   let coordLine = lastLat
-    ? ('Lat: ' + lastLat.toFixed(6) + ' , Lon: ' + lastLon.toFixed(6) + '  |  © 2026 CamLok - Edho Tensei - V1.3')
-    : '© 2026 CamLok - Edho Tensei - V1.3';
+    ? ('Lat: ' + lastLat.toFixed(6) + ' , Lon: ' + lastLon.toFixed(6) + '  |  © 2026 CamLok - Edho Tensei - V1.4')
+    : '© 2026 CamLok - Edho Tensei - V1.4';
   wrapText(ctx, coordLine, pad, H - gap, W - pad * 2, fs4 + 2, 1);
 
   lastPhotoData = canvas.toDataURL('image/jpeg', 0.92);
@@ -758,14 +753,14 @@ function takePhoto(){
     lastBlob = blob;
     makeThumb(lastPhotoData).then(thumb => saveToLocalGallery(lastPhotoData, thumb, lastPhotoName, 'photo'));
 
-    $('resultTitle').innerHTML = '<svg class="icon-sm" style="stroke:#C9A227" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil Foto';
+    $('resultTitle').innerHTML = '<svg class="icon-sm" style="stroke:#FFCC00" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil Foto';
     $('resultVideo').style.display = 'none';
     let img = $('resultImg');
     img.style.display = 'block';
     img.src = lastPhotoData;
     updateHintBox();
     $('gallery').classList.add('show');
-    toast('Foto berhasil! Sudah masuk Galeri CamLok.');
+    toast('Foto berhasil!');
 
     if(autoSave){
       try { saveToGalleryHP(); } catch(_){}
@@ -790,7 +785,7 @@ async function startVideo(){
   if(!stream.getAudioTracks().length){
     await startCamera(true);
     if(!stream || !stream.getAudioTracks().length){
-      toast('Mikrofon tidak tersedia, video tanpa suara');
+      toast('Mikrofon tidak tersedia');
     }
   }
   try{
@@ -815,9 +810,9 @@ async function startVideo(){
       let s = String(recSec % 60).padStart(2, '0');
       $('recTime').innerText = m + ':' + s;
     }, 1000);
-    toast('Merekam video... Pencet lagi tombol merah untuk stop');
+    toast('Merekam...');
   }catch(e){
-    toast('Video tidak didukung: ' + e.message);
+    toast('Video error: ' + e.message);
   }
 }
 
@@ -842,7 +837,7 @@ function onVideoStop(){
   lastPhotoData = lastObjectURL;
   lastIsVideo = true;
 
-  $('resultTitle').innerHTML = '<svg class="icon-sm" style="stroke:#C9A227" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil Video - ' + $('recTime').innerText;
+  $('resultTitle').innerHTML = '<svg class="icon-sm" style="stroke:#FFCC00" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil Video';
   $('resultImg').style.display = 'none';
   let v = $('resultVideo');
   v.style.display = 'block';
@@ -858,8 +853,8 @@ async function saveToGalleryHP(){
     if(lastBlob){
       let file = new File([lastBlob], lastPhotoName, { type: lastBlob.type || (lastIsVideo ? 'video/mp4' : 'image/jpeg') });
       if(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
-        await navigator.share({ files: [file], title: 'CamLok V1.3' });
-        toast(lastIsVideo ? 'Share dibuka - pilih Simpan Video' : 'Share dibuka - pilih Simpan Gambar');
+        await navigator.share({ files: [file], title: 'CamLok V1.4' });
+        toast(lastIsVideo ? 'Share - Simpan Video' : 'Share - Simpan Gambar');
         return;
       }
       let a = document.createElement('a');
@@ -878,7 +873,7 @@ async function saveToGalleryHP(){
     toast('Didownload ke Files');
   }catch(e){
     if(e.name !== 'AbortError'){
-      toast('Gagal menyimpan: ' + e.message);
+      toast('Gagal: ' + e.message);
     }
   }
 }
@@ -901,17 +896,22 @@ function downloadPhoto(){
   toast('Didownload ke Files');
 }
 
-/* ================== NAV / MODALS ================== */
-function setNavActive(id){
-  document.querySelectorAll('.bottom-nav div').forEach(d => d.classList.remove('active'));
-  let el = $(id);
-  if(el) el.classList.add('active');
-}
+/* ================== MENU ================== */
+function openMainMenu(){ $('mainMenuModal').classList.add('show'); }
+function closeMainMenu(){ $('mainMenuModal').classList.remove('show'); }
 
-function goCamera(){
-  closeDonate(); closeInfo(); closeGalleryPage(); closeGallery(); closeQuickMenu();
-  setNavActive('navKamera');
+function toggleInfo(){
+  let s = $('infoSheet');
+  if(s.classList.contains('show')){ s.classList.remove('show'); return; }
+  let info = 'Kamera: ' + (facing === 'environment' ? 'Belakang' : 'Depan') + '\n';
+  info += 'Resolusi: ' + (track && track.getSettings().width ? track.getSettings().width + '×' + track.getSettings().height : '-') + '\n';
+  info += 'Kota: ' + lastCity + '\n';
+  info += 'Koordinat: ' + (lastLat ? lastLat.toFixed(6) + ', ' + lastLon.toFixed(6) : '-') + '\n';
+  info += 'Lokasi: ' + lastAddr;
+  $('infoSheetContent').innerText = info;
+  s.classList.add('show');
 }
+function closeInfoSheet(){ $('infoSheet').classList.remove('show'); }
 
 function openDonate(){ $('donateModal').classList.add('show'); }
 function closeDonate(){ $('donateModal').classList.remove('show'); }
@@ -921,7 +921,7 @@ function closeInfo(){ $('infoModal').classList.remove('show'); }
 function copyDonate(){
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText('081908830799')
-      .then(()=>toast('Nomor DANA / OVO tersalin!'))
+      .then(()=>toast('Nomor tersalin!'))
       .catch(()=>prompt('Salin manual:', '081908830799'));
   } else {
     prompt('Salin manual:', '081908830799');
