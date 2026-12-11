@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>CamLok V1.4 - Native Camera</title>
+<title>CamLok V1.5 - Kamera + Tanggal + Lokasi</title>
 <link rel="icon" type="image/png" href="camlok-logo.png">
 <meta name="theme-color" content="#000000">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,16 +18,16 @@ body{position:fixed;inset:0;width:100%;height:100dvh}
 svg.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 
-/* ==== FULL SCREEN CAMERA ==== */
+/* ==== CAMERA ==== */
 .cam-stage{position:absolute;inset:0;background:#000;z-index:1}
 .cam-stage video{width:100%;height:100%;object-fit:cover;display:block}
 .cam-stage video.mirror{transform:scaleX(-1)}
 
-/* ==== FLOATING UI (no panels) ==== */
+/* ==== FLOATING UI ==== */
 .ui{position:absolute;inset:0;z-index:5;pointer-events:none}
 .ui > *{pointer-events:auto}
 
-/* TOP BAR — floating icons */
+/* TOP ICONS */
 .top-icons{
   position:absolute;
   top:calc(env(safe-area-inset-top,0px) + 10px);
@@ -35,53 +35,61 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   display:flex;justify-content:space-between;align-items:center;
   padding:0 16px;
 }
-.top-icons .left,.top-icons .right{display:flex;align-items:center;gap:14px}
+.top-icons .left,.top-icons .right{display:flex;align-items:center;gap:8px}
+
 .icon-btn{
-  background:none;border:none;color:#fff;cursor:pointer;
-  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
-  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));
+  background:rgba(0,0,0,.35);
+  border:none;color:#fff;cursor:pointer;
+  width:40px;height:40px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .2s;
 }
-.icon-btn svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.icon-btn.active svg{stroke:#FFCC00;fill:#FFCC00}
+.icon-btn:active{background:rgba(255,255,255,.2)}
+.icon-btn svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-btn.active{background:rgba(255,204,0,.9)}
+.icon-btn.active svg{stroke:#000}
 
 /* GPS chip */
 .gps-chip{
   font-size:11px;background:rgba(0,0,0,.55);color:#fff;
-  padding:4px 10px;border-radius:99px;font-weight:600;
-  display:flex;align-items:center;gap:4px;
+  padding:6px 12px;border-radius:99px;font-weight:600;
+  display:flex;align-items:center;gap:5px;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  height:40px;
 }
+.gps-chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
 .gps-chip.ok{color:#34C759}
 .gps-chip.err{color:#FF3B30}
 
-/* WATERMARK FLOAT — pojok kiri atas di bawah top icons */
+/* WATERMARK FLOAT */
 .wm-float{
   position:absolute;
-  top:calc(env(safe-area-inset-top,0px) + 58px);
+  top:calc(env(safe-area-inset-top,0px) + 62px);
   left:16px;
   font-size:11px;line-height:1.4;
-  color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.7);
+  color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7);
   max-width:75%;
   pointer-events:none;
 }
 .wm-float .wm-brand{
-  color:#FFCC00;font-weight:800;font-size:11px;letter-spacing:.3px;
-  text-shadow:0 1px 4px rgba(0,0,0,.9);
+  color:#FFCC00;font-weight:800;font-size:12px;letter-spacing:.3px;
+  text-shadow:0 1px 4px rgba(0,0,0,.95);
 }
 .wm-float .wm-line{
   display:flex;align-items:center;gap:4px;
-  font-size:10.5px;opacity:.95;
+  font-size:10.5px;opacity:.95;margin-top:1px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
-.wm-float .wm-line + .wm-line{margin-top:1px}
+.wm-float .wm-line svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2}
 
 /* REC BADGE */
 .rec-badge{
   position:absolute;
-  top:calc(env(safe-area-inset-top,0px) + 58px);
+  top:calc(env(safe-area-inset-top,0px) + 62px);
   right:16px;
   background:rgba(255,59,48,.9);color:#fff;
-  padding:3px 10px;border-radius:99px;
+  padding:4px 10px;border-radius:99px;
   font-size:11px;font-weight:700;
   display:none;align-items:center;gap:5px;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
@@ -90,25 +98,25 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 .rec-dot{width:7px;height:7px;background:#fff;border-radius:50%;animation:blink 1s infinite}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
 
-/* MODE SELECTOR — text horizontal (mirip iOS) */
+/* MODE SELECTOR */
 .mode-select{
   position:absolute;
   left:0;right:0;
   bottom:calc(env(safe-area-inset-bottom,0px) + 148px);
-  display:flex;justify-content:center;gap:22px;
+  display:flex;justify-content:center;gap:28px;
   font-size:13px;font-weight:600;
-  pointer-events:auto;
 }
 .mode-select span{
   color:rgba(255,255,255,.55);
   cursor:pointer;
   transition:color .2s;
   text-shadow:0 1px 4px rgba(0,0,0,.9);
-  text-transform:uppercase;letter-spacing:.6px;
+  text-transform:uppercase;letter-spacing:.8px;
+  padding:4px 6px;
 }
-.mode-select span.active{color:#FFCC00;text-shadow:0 1px 4px rgba(0,0,0,.9),0 0 10px rgba(255,204,0,.4)}
+.mode-select span.active{color:#FFCC00;text-shadow:0 1px 4px rgba(0,0,0,.95),0 0 10px rgba(255,204,0,.4)}
 
-/* BOTTOM CONTROLS — row: galeri | shutter | switch */
+/* BOTTOM CONTROLS */
 .bottom-controls{
   position:absolute;
   left:0;right:0;
@@ -117,22 +125,21 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   padding:0 32px;
 }
 .side-btn{
-  background:none;border:none;cursor:pointer;
+  background:rgba(0,0,0,.35);border:none;cursor:pointer;
   width:52px;height:52px;border-radius:12px;
   display:flex;align-items:center;justify-content:center;
-  filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
 }
-.side-btn svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.side-btn svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .side-btn.gallery-thumb{
-  border:2px solid #fff;border-radius:10px;overflow:hidden;padding:0;
-  width:48px;height:48px;background:#222;
+  border:2px solid rgba(255,255,255,.9);border-radius:10px;overflow:hidden;padding:0;
+  width:52px;height:52px;background:#222;
 }
 .side-btn.gallery-thumb img{width:100%;height:100%;object-fit:cover}
-.side-btn.gallery-thumb .ph{
-  font-size:10px;color:#aaa;display:flex;align-items:center;justify-content:center;width:100%;height:100%;
-}
+.side-btn.gallery-thumb .ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%}
+.side-btn.gallery-thumb .ph svg{width:24px;height:24px;stroke:#aaa}
 
-/* SHUTTER — bulat besar seperti native */
+/* SHUTTER */
 .shutter{
   width:78px;height:78px;border-radius:50%;
   background:#fff;border:5px solid #fff;
@@ -152,24 +159,38 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
   width:32px;height:32px;border-radius:6px;background:#fff;border:none;
 }
 
-/* TOGGLE AUTO SIMPAN — mini text di atas galeri */
+/* AUTO BADGE */
 .auto-badge{
   position:absolute;
   left:16px;
   bottom:calc(env(safe-area-inset-bottom,0px) + 168px);
   font-size:10px;color:rgba(255,255,255,.85);
   background:rgba(0,0,0,.55);
-  padding:3px 8px;border-radius:99px;
-  display:flex;align-items:center;gap:5px;
+  padding:5px 10px;border-radius:99px;
+  display:flex;align-items:center;gap:6px;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   cursor:pointer;
+  font-weight:600;
 }
 .auto-badge.on{color:#34C759}
 .auto-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
 
+/* COPYRIGHT simple */
+.copyright{
+  position:absolute;
+  left:0;right:0;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 4px);
+  text-align:center;
+  font-size:9px;
+  color:rgba(255,255,255,.55);
+  text-shadow:0 1px 2px rgba(0,0,0,.9);
+  pointer-events:auto;
+}
+.copyright a{color:rgba(255,204,0,.9);text-decoration:none;font-weight:600}
+
 /* TOAST */
 .toast{
-  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 240px);left:50%;transform:translateX(-50%);
+  position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 260px);left:50%;transform:translateX(-50%);
   background:rgba(255,255,255,.95);color:#000;padding:10px 16px;border-radius:12px;
   font-size:12px;z-index:500;display:none;white-space:normal;text-align:center;
   max-width:85%;line-height:1.5;box-shadow:0 4px 20px rgba(0,0,0,.4);
@@ -178,7 +199,7 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:50;transition:opacity .15s}
 
-/* ==== GALLERY / MODAL (fullscreen tetap normal) ==== */
+/* GALLERY */
 .gallery{position:fixed;inset:0;background:#000;z-index:100;display:none;flex-direction:column}
 .gallery.show{display:flex}
 .gallery img,.gallery video{width:100%;flex:1;object-fit:contain;background:#000;min-height:0}
@@ -197,16 +218,55 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 
 .debug{position:fixed;top:calc(env(safe-area-inset-top,0px) + 60px);left:12px;right:12px;font-size:10px;color:#FF5252;text-align:center;padding:6px;background:rgba(32,0,0,.9);z-index:20;border-radius:8px;display:none}
 
-/* ==== MENU LIST (pojok kanan atas) ==== */
-.menu-list{display:flex;flex-direction:column;gap:2px}
+/* MENU LIST */
+.menu-list{display:flex;flex-direction:column}
 .menu-list button{
   background:none;border:none;color:#fff;
   padding:14px 16px;text-align:left;font-size:14px;
   display:flex;align-items:center;gap:12px;
   border-bottom:1px solid #2a2a2c;cursor:pointer;
+  width:100%;
 }
 .menu-list button:last-child{border-bottom:none}
 .menu-list button:active{background:#2a2a2c}
+.menu-list button svg{width:20px;height:20px;fill:none;stroke:#FFCC00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+
+/* LEGAL PAGE */
+.legal-page{
+  position:fixed;inset:0;background:#0a0a0a;z-index:400;
+  display:none;flex-direction:column;overflow-y:auto;
+}
+.legal-page.show{display:flex}
+.legal-head{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 14px;
+  border-bottom:1px solid #222;position:sticky;top:0;background:#0a0a0a;z-index:2;
+}
+.legal-head b{font-size:15px;display:flex;align-items:center;gap:8px}
+.legal-head b svg{width:18px;height:18px;stroke:#FFCC00;fill:none;stroke-width:2}
+.legal-head .close-btn{
+  background:#222;color:#fff;border:none;
+  padding:8px 14px;border-radius:99px;font-size:12px;
+  cursor:pointer;display:flex;align-items:center;gap:5px;
+}
+.legal-content{
+  padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 30px);
+  font-size:13px;line-height:1.75;color:#ccc;
+  max-width:600px;margin:0 auto;width:100%;
+}
+.legal-content h2{font-size:17px;color:#FFCC00;margin:22px 0 10px}
+.legal-content h2:first-child{margin-top:0}
+.legal-content p{margin-bottom:12px}
+.legal-content ul{margin:8px 0 14px 22px}
+.legal-content li{margin-bottom:6px}
+.legal-content a{color:#FFCC00}
+.legal-content .meta{color:#666;font-size:11px;margin-bottom:20px}
+
+@media (max-width:360px){
+  .mode-select{font-size:12px;gap:22px}
+  .shutter{width:70px;height:70px}
+  .shutter .inner{width:56px;height:56px}
+}
 </style>
 </head>
 <body>
@@ -232,30 +292,36 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
       </button>
     </div>
     <div class="right">
-      <span class="gps-chip" id="gpsBadge">GPS…</span>
+      <span class="gps-chip" id="gpsBadge">
+        <svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>GPS…</span>
+      </span>
       <button class="icon-btn" onclick="openMainMenu()" title="Menu">
         <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
     </div>
   </div>
 
-  <!-- WATERMARK FLOAT -->
+  <!-- WATERMARK -->
   <div class="wm-float">
     <div class="wm-brand">CamLok <span id="wmModeLabel">PHOTO</span></div>
     <div class="wm-line"><span id="ovDate">Memuat...</span></div>
-    <div class="wm-line"><svg class="icon-sm" viewBox="0 0 24 24" style="stroke:currentColor"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg> <span id="ovLoc">Mencari lokasi...</span></div>
+    <div class="wm-line">
+      <svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <span id="ovLoc">Mencari lokasi...</span>
+    </div>
     <div class="wm-line" style="font-size:9.5px;opacity:.75"><span id="ovCoord">Lat: - , Lon: -</span></div>
   </div>
 
   <!-- REC BADGE -->
   <div class="rec-badge" id="recBadge"><span class="rec-dot"></span> REC <span id="recTime">00:00</span></div>
 
-  <!-- AUTO SIMPAN BADGE -->
+  <!-- AUTO BADGE -->
   <div class="auto-badge on" id="autoBadge" onclick="toggleAuto()">
     <span class="dot"></span><span id="autoLabel">Auto Simpan ON</span>
   </div>
 
-  <!-- MODE SELECTOR (teks) -->
+  <!-- MODE SELECTOR -->
   <div class="mode-select">
     <span id="tabFoto" class="active" onclick="setMode('foto')">Foto</span>
     <span id="tabVideo" onclick="setMode('video')">Video</span>
@@ -263,64 +329,99 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 
   <!-- BOTTOM CONTROLS -->
   <div class="bottom-controls">
-    <!-- Galeri thumb kiri -->
     <button class="side-btn gallery-thumb" id="galleryThumbBtn" onclick="openGalleryPage()">
-      <div class="ph" id="galleryThumbEmpty">—</div>
+      <div class="ph" id="galleryThumbEmpty">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+      </div>
       <img id="galleryThumbImg" style="display:none">
     </button>
 
-    <!-- Shutter -->
     <button class="shutter" id="shutterBtn" onclick="onShutter()">
       <div class="inner"></div>
     </button>
 
-    <!-- Placeholder kanan supaya seimbang (bisa diisi info) -->
-    <button class="side-btn" onclick="toggleInfo()" title="Info">
+    <button class="side-btn" onclick="openInfoSheet()" title="Info">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
     </button>
+  </div>
+
+  <!-- COPYRIGHT SIMPLE -->
+  <div class="copyright">
+    © 2026 CamLok • <a href="https://instagram.com/edhotensei.id" target="_blank" rel="noopener">@edhotensei.id</a>
   </div>
 
   <!-- DEBUG -->
   <div class="debug" id="debugBar">Kamera belum siap...</div>
 </div>
 
-<!-- ====== MAIN MENU (popup) ====== -->
+<!-- ====== MAIN MENU ====== -->
 <div class="modal" id="mainMenuModal">
   <div class="modal-box" style="max-width:320px;padding:0;overflow:hidden">
-    <div style="padding:16px;text-align:center;border-bottom:1px solid #2a2a2c">
-      <img src="camlok-logo.png" width="44" height="44" style="border-radius:10px" onerror="this.style.visibility='hidden'">
-      <p style="font-weight:700;margin-top:6px">CamLok V1.4</p>
+    <div style="padding:18px;text-align:center;border-bottom:1px solid #2a2a2c">
+      <img src="camlok-logo.png" width="48" height="48" style="border-radius:10px" onerror="this.style.visibility='hidden'">
+      <p style="font-weight:700;margin-top:8px;font-size:15px">CamLok V1.5</p>
       <p style="color:#888;font-size:11px">Kamera + Tanggal + Lokasi</p>
     </div>
     <div class="menu-list">
-      <button onclick="closeMainMenu();openGalleryPage()">🖼️ Galeri CamLok</button>
-      <button onclick="closeMainMenu();toggleInfo()">ℹ️ Info Kamera</button>
-      <button onclick="closeMainMenu();openInfo()">📱 Tentang CamLok</button>
-      <button onclick="closeMainMenu();openDonate()">♥️ Dukung CamLok</button>
+      <button onclick="closeMainMenu();openGalleryPage()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+        Galeri CamLok
+      </button>
+      <button onclick="closeMainMenu();openInfoSheet()">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Info Kamera
+      </button>
+      <button onclick="closeMainMenu();openDonate()">
+        <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Dukung CamLok
+      </button>
+      <button onclick="closeMainMenu();openInfo()">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        Tentang Aplikasi
+      </button>
+      <button onclick="closeMainMenu();openPrivacy()">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Kebijakan Privasi
+      </button>
+      <button onclick="closeMainMenu();openTerms()">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        Syarat & Ketentuan
+      </button>
+      <button onclick="closeMainMenu();window.open('https://instagram.com/edhotensei.id','_blank')">
+        <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#FFCC00" stroke="none"/></svg>
+        @edhotensei.id
+      </button>
     </div>
   </div>
 </div>
 
 <!-- INFO SHEET -->
 <div class="modal" id="infoSheet">
-  <div class="modal-box" style="max-width:320px">
-    <p style="font-weight:700;margin-bottom:10px;color:#C9A227">Info Kamera</p>
-    <p style="font-size:12px;line-height:2;color:#ddd" id="infoSheetContent">—</p>
-    <button class="btn-outline" style="width:100%;margin-top:14px" onclick="closeInfoSheet()">Tutup</button>
+  <div class="modal-box" style="max-width:340px">
+    <p style="font-weight:700;margin-bottom:12px;color:#FFCC00;font-size:15px">Info Kamera</p>
+    <p style="font-size:12.5px;line-height:2;color:#ddd;white-space:pre-line" id="infoSheetContent">—</p>
+    <button class="btn-outline" style="width:100%;margin-top:16px" onclick="closeInfoSheet()">Tutup</button>
   </div>
 </div>
 
 <!-- GALLERY RESULT -->
 <div class="gallery" id="gallery">
   <div style="display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;align-items:center;background:#000">
-    <b id="resultTitle" style="display:flex;align-items:center;gap:8px;font-size:13px"><svg class="icon-sm" style="stroke:#FFCC00" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil</b>
-    <span onclick="closeGallery()" style="cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px"><svg class="icon-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Tutup</span>
+    <b id="resultTitle" style="display:flex;align-items:center;gap:8px;font-size:13px">
+      <svg class="icon-sm" style="stroke:#FFCC00" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg> Hasil
+    </b>
+    <span onclick="closeGallery()" style="cursor:pointer;display:flex;align-items:center;gap:4px;font-size:13px">
+      <svg class="icon-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Tutup
+    </span>
   </div>
   <img id="resultImg" style="display:none">
   <video id="resultVideo" controls playsinline style="display:none"></video>
   <div class="hint-box" id="hintBox"></div>
   <div class="btns">
-    <button class="btn-green" onclick="saveToGalleryHP()"><svg class="icon-sm" style="stroke:#000" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg> Simpan ke Galeri HP</button>
+    <button class="btn-green" onclick="saveToGalleryHP()">
+      <svg class="icon-sm" style="stroke:#000" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4M12 2v13"/></svg>
+      Simpan ke Galeri HP
+    </button>
     <div class="btn-row">
       <button class="btn-outline" onclick="closeGallery()">Foto Lagi</button>
       <button class="btn-gold" onclick="downloadPhoto()">Download</button>
@@ -332,10 +433,12 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 <div class="gallery" id="galleryPage">
   <div style="display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;align-items:center;background:#000">
     <b>Galeri CamLok • <span id="galPageCount">0</span> Foto</b>
-    <span onclick="closeGalleryPage()" style="cursor:pointer">Tutup</span>
+    <span onclick="closeGalleryPage()" style="cursor:pointer;font-size:13px">Tutup</span>
   </div>
   <div id="galGrid" style="flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;background:#000"></div>
-  <div style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#000"><button class="btn-outline" style="width:100%" onclick="clearGallery()">Hapus Semua Foto</button></div>
+  <div style="padding:12px 12px calc(env(safe-area-inset-bottom,0px) + 12px);background:#000">
+    <button class="btn-outline" style="width:100%" onclick="clearGallery()">Hapus Semua Foto</button>
+  </div>
 </div>
 
 <!-- DONATE MODAL -->
@@ -345,12 +448,12 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
     <div style="text-align:center">
       <img src="camlok-logo.png" width="52" height="52" style="border-radius:12px" onerror="this.style.visibility='hidden'">
       <h2 style="margin-top:8px">Dukung CamLok</h2>
-      <p style="color:#aaa">Biar CamLok terus update & gratis.</p>
+      <p style="color:#aaa;font-size:12px">Biar CamLok terus update & gratis.</p>
     </div>
     <div style="background:#222;border:1px solid #C9A227;border-radius:12px;padding:14px;margin-top:14px;text-align:center">
       <p style="color:#C9A227;font-weight:700">DANA / OVO</p>
       <p style="font-size:22px;font-weight:800;letter-spacing:1px;margin:6px 0">0819-0883-0799</p>
-      <p style="color:#aaa">a.n Zaidun Efendi</p>
+      <p style="color:#aaa;font-size:12px">a.n Zaidun Efendi</p>
       <button class="btn-gold" style="width:100%;margin-top:10px" onclick="copyDonate()">Salin Nomor</button>
     </div>
   </div>
@@ -360,11 +463,130 @@ svg.icon-sm{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.
 <div class="modal" id="infoModal">
   <div class="modal-box" style="text-align:center">
     <button onclick="closeInfo()" style="float:right;background:#333;color:#fff;border:none;padding:6px 12px;border-radius:99px;cursor:pointer">✕</button>
-    <img src="camlok-logo.png" width="60" height="60" style="border-radius:14px" onerror="this.style.visibility='hidden'">
-    <h2 style="margin-top:8px">CamLok</h2>
-    <p style="color:#aaa">Versi 1.4 • Native Camera Style</p>
-    <p style="margin-top:10px;font-size:12px">Foto: jepret, Share Sheet otomatis kebuka. Video: pindah ke tab VIDEO, pencet tombol merah, pencet lagi untuk stop.</p>
-    <span class="version-badge">VERSI 1.4</span>
+    <img src="camlok-logo.png" width="64" height="64" style="border-radius:14px" onerror="this.style.visibility='hidden'">
+    <h2 style="margin-top:10px">CamLok</h2>
+    <p style="color:#aaa;font-size:12px;margin-top:4px">Versi 1.5 • Kamera + Tanggal + Lokasi</p>
+    <p style="margin-top:12px;font-size:12.5px;line-height:1.6">Foto & video dengan watermark tanggal, jam, dan koordinat GPS otomatis. Share langsung ke Galeri HP.</p>
+    <p style="margin-top:14px;font-size:11px;color:#888">Dibuat oleh <a href="https://instagram.com/edhotensei.id" target="_blank" style="color:#FFCC00;text-decoration:none;font-weight:600">@edhotensei.id</a></p>
+    <span class="version-badge">VERSI 1.5</span>
+  </div>
+</div>
+
+<!-- ===== PRIVACY PAGE ===== -->
+<div class="legal-page" id="privacyPage">
+  <div class="legal-head">
+    <b>
+      <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Kebijakan Privasi
+    </b>
+    <button class="close-btn" onclick="closePrivacy()">
+      <svg class="icon-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Tutup
+    </button>
+  </div>
+  <div class="legal-content">
+    <p class="meta">Terakhir diperbarui: 11 Desember 2026</p>
+
+    <h2>1. Pendahuluan</h2>
+    <p>CamLok ("Aplikasi", "kami") menghargai privasi Anda. Kebijakan ini menjelaskan bagaimana Aplikasi menangani informasi saat Anda menggunakan layanan kami. Dengan menggunakan CamLok, Anda menyetujui praktik yang dijelaskan di sini.</p>
+
+    <h2>2. Data yang Dikumpulkan</h2>
+    <p>CamLok <b>tidak</b> mengumpulkan, mengirim, atau menyimpan data pribadi Anda ke server eksternal milik kami. Namun, Aplikasi menggunakan beberapa fitur perangkat untuk berfungsi:</p>
+    <ul>
+      <li><b>Kamera</b> — untuk mengambil foto & merekam video. Akses hanya saat Anda menekan tombol shutter.</li>
+      <li><b>Mikrofon</b> — untuk merekam suara pada mode Video.</li>
+      <li><b>Lokasi (GPS)</b> — untuk menambahkan koordinat & alamat ke watermark foto/video.</li>
+      <li><b>Penyimpanan Lokal</b> — untuk menyimpan thumbnail foto di Galeri CamLok (hanya di perangkat Anda).</li>
+    </ul>
+
+    <h2>3. Penggunaan Data Lokasi</h2>
+    <p>Lokasi GPS Anda dikirim ke layanan pihak ketiga <b>BigDataCloud</b> (bigdatacloud.net) untuk mengubah koordinat menjadi alamat (reverse geocoding). Data ini dikirim hanya saat aplikasi aktif. Kami tidak menyimpan riwayat lokasi Anda.</p>
+
+    <h2>4. Penyimpanan Data</h2>
+    <p>Semua foto dan video yang Anda ambil disimpan di perangkat Anda sendiri. Thumbnail galeri disimpan di <b>localStorage</b> browser — tidak pernah dikirim ke internet. File asli ada di Galeri HP/Files setelah Anda menekan "Simpan".</p>
+
+    <h2>5. Berbagi Data ke Pihak Ketiga</h2>
+    <p>Kami tidak menjual, menukar, atau mentransfer data pribadi Anda kepada pihak lain, kecuali:</p>
+    <ul>
+      <li>Anda sendiri yang memilih untuk membagikan foto/video via Share Sheet</li>
+      <li>Layanan reverse geocoding (BigDataCloud) untuk alamat dari koordinat</li>
+      <li>Kewajiban hukum yang berlaku</li>
+    </ul>
+
+    <h2>6. Keamanan</h2>
+    <p>Aplikasi berjalan sepenuhnya di browser perangkat Anda. Tidak ada backend server milik CamLok yang menyimpan data Anda. Namun, tidak ada metode transmisi via internet yang 100% aman — gunakan dengan bijak.</p>
+
+    <h2>7. Izin Aplikasi</h2>
+    <p>Anda bisa mencabut izin Kamera, Mikrofon, dan Lokasi kapan saja melalui pengaturan browser/HP. Beberapa fitur mungkin tidak berfungsi tanpa izin tersebut.</p>
+
+    <h2>8. Anak-anak</h2>
+    <p>CamLok tidak ditujukan untuk anak di bawah 13 tahun. Kami tidak dengan sengaja mengumpulkan data dari anak-anak.</p>
+
+    <h2>9. Perubahan Kebijakan</h2>
+    <p>Kebijakan ini dapat diperbarui dari waktu ke waktu. Perubahan signifikan akan ditampilkan di aplikasi. Penggunaan berkelanjutan berarti Anda menerima kebijakan yang diperbarui.</p>
+
+    <h2>10. Kontak</h2>
+    <p>Ada pertanyaan tentang privasi? Hubungi kami di Instagram <a href="https://instagram.com/edhotensei.id" target="_blank">@edhotensei.id</a>.</p>
+  </div>
+</div>
+
+<!-- ===== TERMS PAGE ===== -->
+<div class="legal-page" id="termsPage">
+  <div class="legal-head">
+    <b>
+      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      Syarat & Ketentuan
+    </b>
+    <button class="close-btn" onclick="closeTerms()">
+      <svg class="icon-sm" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Tutup
+    </button>
+  </div>
+  <div class="legal-content">
+    <p class="meta">Terakhir diperbarui: 11 Desember 2026</p>
+
+    <h2>1. Penerimaan Syarat</h2>
+    <p>Dengan mengakses dan menggunakan CamLok, Anda menyetujui Syarat & Ketentuan ini. Jika tidak setuju, mohon tidak menggunakan Aplikasi.</p>
+
+    <h2>2. Deskripsi Layanan</h2>
+    <p>CamLok adalah aplikasi kamera berbasis web yang menambahkan watermark tanggal, jam, lokasi, dan koordinat GPS ke foto/video Anda. Aplikasi berjalan sepenuhnya di browser perangkat Anda.</p>
+
+    <h2>3. Penggunaan yang Diizinkan</h2>
+    <p>Anda setuju untuk menggunakan CamLok hanya untuk tujuan yang sah. Dilarang menggunakan Aplikasi untuk:</p>
+    <ul>
+      <li>Mengambil foto/video tanpa izin orang yang ada di dalamnya</li>
+      <li>Memalsukan lokasi/waktu untuk tujuan penipuan</li>
+      <li>Mengunggah konten ilegal, SARA, pornografi, atau melanggar hukum</li>
+      <li>Melanggar hak cipta atau privasi orang lain</li>
+    </ul>
+
+    <h2>4. Akurasi Data Lokasi & Waktu</h2>
+    <p>CamLok menggunakan GPS perangkat dan layanan pihak ketiga untuk reverse geocoding. <b>Kami tidak menjamin akurasi 100%</b> dari koordinat, alamat, atau waktu yang ditampilkan. Watermark bersifat informatif, bukan bukti hukum.</p>
+
+    <h2>5. Hak Kekayaan Intelektual</h2>
+    <p>Nama "CamLok", logo, dan desain antarmuka adalah milik pengembang. Anda tidak boleh menyalin, memodifikasi, atau mendistribusikan ulang tanpa izin tertulis.</p>
+
+    <h2>6. Konten Pengguna</h2>
+    <p>Anda memiliki hak penuh atas foto/video yang Anda ambil dengan CamLok. Kami tidak mengklaim kepemilikan atas hasil karya Anda. Anda bertanggung jawab penuh atas konten yang Anda buat dan bagikan.</p>
+
+    <h2>7. Batasan Tanggung Jawab</h2>
+    <p>CamLok disediakan "sebagaimana adanya" (as-is). Kami tidak bertanggung jawab atas:</p>
+    <ul>
+      <li>Kerugian akibat kehilangan data/foto</li>
+      <li>Ketidakakuratan lokasi/waktu pada watermark</li>
+      <li>Gangguan layanan akibat masalah browser/perangkat</li>
+      <li>Penyalahgunaan Aplikasi oleh pengguna</li>
+    </ul>
+
+    <h2>8. Perubahan Layanan</h2>
+    <p>Kami berhak mengubah, menangguhkan, atau menghentikan Aplikasi kapan saja tanpa pemberitahuan sebelumnya.</p>
+
+    <h2>9. Donasi</h2>
+    <p>Donasi bersifat sukarela dan tidak dapat dikembalikan. Donasi tidak memberikan hak khusus atas Aplikasi atau fitur premium.</p>
+
+    <h2>10. Hukum yang Berlaku</h2>
+    <p>Syarat ini diatur oleh hukum Republik Indonesia. Sengketa akan diselesaikan secara musyawarah terlebih dahulu.</p>
+
+    <h2>11. Kontak</h2>
+    <p>Pertanyaan tentang Syarat ini? Hubungi <a href="https://instagram.com/edhotensei.id" target="_blank">@edhotensei.id</a>.</p>
   </div>
 </div>
 
@@ -440,8 +662,7 @@ function setMode(m){
   $('tabFoto').classList.toggle('active', m === 'foto');
   $('tabVideo').classList.toggle('active', m === 'video');
   $('wmModeLabel').innerText = m === 'foto' ? 'PHOTO' : 'VIDEO';
-  let btn = $('shutterBtn');
-  btn.classList.remove('recording');
+  $('shutterBtn').classList.remove('recording');
   if(needRestart) startCamera(true);
 }
 
@@ -466,18 +687,11 @@ async function startCamera(silent){
     await video.play().catch(()=>{});
     track = stream.getVideoTracks()[0];
 
+    // Reset flash state (karena kita tidak benar-benar nyalakan hardware)
     flashOn = false;
     $('flashBtn').classList.remove('active');
 
     video.classList.toggle('mirror', facing === 'user');
-
-    let s = track.getSettings();
-    let infoText = 'Kamera: ' + (facing === 'environment' ? 'Belakang' : 'Depan') + '\n';
-    infoText += 'Resolusi: ' + (s.width ? s.width + '×' + s.height : '-') + '\n';
-    infoText += 'Kota: ' + lastCity + '\n';
-    infoText += 'Koordinat: ' + (lastLat ? lastLat.toFixed(6) + ', ' + lastLon.toFixed(6) : '-');
-    $('infoSheetContent').innerText = infoText;
-
     $('debugBar').style.display = 'none';
     if(!silent) toast(facing === 'environment' ? 'Kamera Belakang siap' : 'Kamera Depan siap');
   }catch(e){
@@ -493,30 +707,27 @@ function switchCamera(){
   startCamera();
 }
 
-async function toggleFlash(){
-  if(facing === 'user'){ toast('Flash hanya untuk kamera belakang'); return; }
-  if(!track){ toast('Flash tidak didukung'); return; }
-  try{
-    await track.applyConstraints({ advanced: [{ torch: !flashOn }] });
-    flashOn = !flashOn;
-    $('flashBtn').classList.toggle('active', flashOn);
-  }catch(e){
-    toast('Flash tidak didukung di perangkat ini');
-  }
+/* ================== FLASH (UI ONLY) ================== */
+// Tidak mengaktifkan hardware torch (banyak device error / bikin kamera freeze).
+// Hanya sebagai indikator visual + efek layar putih saat jepret.
+function toggleFlash(){
+  flashOn = !flashOn;
+  $('flashBtn').classList.toggle('active', flashOn);
+  toast(flashOn ? 'Flash: ON (efek layar)' : 'Flash: OFF');
 }
 
 /* ================== GEOLOCATION ================== */
 function getLocation(){
   if(document.hidden) return;
   if(!navigator.geolocation){
-    $('gpsBadge').innerText = 'GPS: N/A';
+    $('gpsBadge').querySelector('span').innerText = 'N/A';
     return;
   }
   navigator.geolocation.getCurrentPosition(async (pos)=>{
     lastLat = pos.coords.latitude;
     lastLon = pos.coords.longitude;
-    $('gpsBadge').innerText = 'GPS ✓';
     $('gpsBadge').className = 'gps-chip ok';
+    $('gpsBadge').querySelector('span').innerText = 'GPS ✓';
     $('ovCoord').innerText = 'Lat: ' + lastLat.toFixed(6) + ' , Lon: ' + lastLon.toFixed(6);
 
     let now = Date.now();
@@ -538,8 +749,8 @@ function getLocation(){
       $('ovLoc').innerText = 'Lokasi GPS Aktif';
     }
   }, (err)=>{
-    $('gpsBadge').innerText = 'GPS ✕';
     $('gpsBadge').className = 'gps-chip err';
+    $('gpsBadge').querySelector('span').innerText = 'GPS ✕';
     $('ovLoc').innerText = 'Lokasi tidak aktif';
   }, { enableHighAccuracy: true, timeout: 10000 });
 }
@@ -679,9 +890,12 @@ function takePhoto(){
     toast('Kamera belum siap');
     return;
   }
-  let f = $('flash');
-  f.style.opacity = 1;
-  setTimeout(()=>f.style.opacity = 0, 150);
+  // Efek flash layar (jika aktif)
+  if(flashOn){
+    let f = $('flash');
+    f.style.opacity = 1;
+    setTimeout(()=>f.style.opacity = 0, 150);
+  }
 
   let srcW = video.videoWidth, srcH = video.videoHeight;
   let MAXDIM = 1920;
@@ -724,7 +938,7 @@ function takePhoto(){
 
   ctx.fillStyle = '#C9A227';
   ctx.font = '800 ' + fs1 + 'px Arial, sans-serif';
-  ctx.fillText('CamLok • TIMESTAMP • V1.4', pad, cursorY);
+  ctx.fillText('CamLok • TIMESTAMP • V1.5', pad, cursorY);
   cursorY += gap + fs2;
 
   ctx.fillStyle = '#FFFFFF';
@@ -740,8 +954,8 @@ function takePhoto(){
   ctx.fillStyle = '#AAAAAA';
   ctx.font = '400 ' + fs4 + 'px Arial, sans-serif';
   let coordLine = lastLat
-    ? ('Lat: ' + lastLat.toFixed(6) + ' , Lon: ' + lastLon.toFixed(6) + '  |  © 2026 CamLok - Edho Tensei - V1.4')
-    : '© 2026 CamLok - Edho Tensei - V1.4';
+    ? ('Lat: ' + lastLat.toFixed(6) + ' , Lon: ' + lastLon.toFixed(6) + '  |  © 2026 CamLok - @edhotensei.id')
+    : '© 2026 CamLok - @edhotensei.id';
   wrapText(ctx, coordLine, pad, H - gap, W - pad * 2, fs4 + 2, 1);
 
   lastPhotoData = canvas.toDataURL('image/jpeg', 0.92);
@@ -853,7 +1067,7 @@ async function saveToGalleryHP(){
     if(lastBlob){
       let file = new File([lastBlob], lastPhotoName, { type: lastBlob.type || (lastIsVideo ? 'video/mp4' : 'image/jpeg') });
       if(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })){
-        await navigator.share({ files: [file], title: 'CamLok V1.4' });
+        await navigator.share({ files: [file], title: 'CamLok V1.5' });
         toast(lastIsVideo ? 'Share - Simpan Video' : 'Share - Simpan Gambar');
         return;
       }
@@ -900,23 +1114,28 @@ function downloadPhoto(){
 function openMainMenu(){ $('mainMenuModal').classList.add('show'); }
 function closeMainMenu(){ $('mainMenuModal').classList.remove('show'); }
 
-function toggleInfo(){
-  let s = $('infoSheet');
-  if(s.classList.contains('show')){ s.classList.remove('show'); return; }
+function openInfoSheet(){
   let info = 'Kamera: ' + (facing === 'environment' ? 'Belakang' : 'Depan') + '\n';
   info += 'Resolusi: ' + (track && track.getSettings().width ? track.getSettings().width + '×' + track.getSettings().height : '-') + '\n';
   info += 'Kota: ' + lastCity + '\n';
   info += 'Koordinat: ' + (lastLat ? lastLat.toFixed(6) + ', ' + lastLon.toFixed(6) : '-') + '\n';
   info += 'Lokasi: ' + lastAddr;
   $('infoSheetContent').innerText = info;
-  s.classList.add('show');
+  $('infoSheet').classList.add('show');
 }
 function closeInfoSheet(){ $('infoSheet').classList.remove('show'); }
 
 function openDonate(){ $('donateModal').classList.add('show'); }
 function closeDonate(){ $('donateModal').classList.remove('show'); }
+
 function openInfo(){ $('infoModal').classList.add('show'); }
 function closeInfo(){ $('infoModal').classList.remove('show'); }
+
+function openPrivacy(){ $('privacyPage').classList.add('show'); }
+function closePrivacy(){ $('privacyPage').classList.remove('show'); }
+
+function openTerms(){ $('termsPage').classList.add('show'); }
+function closeTerms(){ $('termsPage').classList.remove('show'); }
 
 function copyDonate(){
   if(navigator.clipboard && navigator.clipboard.writeText){
